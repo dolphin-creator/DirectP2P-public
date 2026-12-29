@@ -33,11 +33,12 @@ struct LinkParams {
   const char* partnerBin = nullptr;      // null = pas de partenaire (CE seul)
   const char* partnerZBin = "./pingpong_amd_z";  // optional push-push partner
   const char* amdBdf = nullptr;          // DP2P_AMD_BDF or explicit
-  uint32_t nvDeviceId = 0;               // deployment-specific
+  uint32_t nvDeviceId = 0;               // instance RM pour CL_DEVICE_0 ; devPath sélectionne /dev/nvidiaN
+  int cudaDevice = 0;                    // ordinal CUDA du keeper, indépendant de l'instance RM
   uint64_t windowSize = 0x10000;         // 64 KiB (contrat C2)
   uint32_t windowMapFlags = 0xFFFFFFFF;  // NVOS46 flags fenetre (0xFFFFFFFF = auto/sweep)
   uint64_t bulkChunk = 0;                // 0 = 32 MiB (defaut)
-  int importMode = 1;                    // 1 = GTT without root (default); 0 = privileged escape mode (not included, unvalidated)
+  int importMode = 1;                    // 1 = GTT sans root ; la facade Link refuse les autres modes (bancs Direct séparés)
   int keepAwake = 1;                     // 1 = optional CUDA keeper thread for small pinned copies:
                                          //   deployment-specific link behavior; not validated here.
   int channels = 2;                      // canal 0 = ping-pong, canal 1 = bulk
@@ -65,7 +66,7 @@ class Link {
   Status init(const LinkParams& p = {});
   // 2) (optionnel) demarre le partenaire HIP resident (exec, fd herite en 3)
   Status partnerStart();
-  void keeperStart();
+  Status keeperStart();
   void keeperStop();
   uint64_t windowVa() const { return win_.devVa; }
   const BufInfo& windowBuf() const { return win_; }

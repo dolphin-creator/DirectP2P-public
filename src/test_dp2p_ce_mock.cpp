@@ -7,6 +7,7 @@
 //  T4 chemin complet : fenetre mappee, pushbuffer CE byte-conforme, GPPUT avance,
 //     completion par semaphore, teardown contractuel (unmaps + RELEASE X51 + frees)
 //  T5 absence de completion -> TIMEOUT (sans crash, session utilisable apres)
+//  T6 selection multi-GPU par /dev/nvidiaN et refus d'un minor absent
 #include "dp2p_ce.hpp"
 
 #include <assert.h>
@@ -23,6 +24,8 @@ struct Region { void* p; unsigned long long len; };
 struct MockIo : dp2p::IoOps {
   // scenario
   int x51Mode = 0;  // 0=sentinelle intacte, 1=0x1B, 2=succes
+  std::vector<unsigned int> cardGpuIds = {0x1234};
+  std::vector<unsigned int> cardMinors = {0};
   int nextFd = 900;
   unsigned int nextHandle = 0x1000;
   unsigned long long nextVa = 0x20000;
@@ -31,6 +34,7 @@ struct MockIo : dp2p::IoOps {
   std::vector<unsigned int> frees;
   std::vector<unsigned int> unmaps;
   int x51Imports = 0, x51Releases = 0;
+  std::vector<unsigned int> x51DeviceIds;
 
   int openFd(const char*) override { return nextFd++; }
   int closeFd(int) override { return 0; }
@@ -50,7 +54,11 @@ struct MockIo : dp2p::IoOps {
                       unsigned long long reg_a, reg_s, fb_a, fb_s; unsigned int minor; char name[10]; };
         struct Arr { Card all[32]; };
         Arr* a = (Arr*)arg; memset(a, 0, sizeof *a);
-        a->all[0].valid = 1; a->all[0].gpu_id = 0x1234; a->all[0].minor = 0;
+        for (size_t i = 0; i < cardGpuIds.size() && i < 32; ++i) {
+          a->all[i].valid = 1;
+          a->all[i].gpu_id = cardGpuIds[i];
+          a->all[i].minor = i < cardMinors.size() ? cardMinors[i] : (unsigned int)i;
+        }
         return 0; }
       case 0x2B: {  // RM_ALLOC (NVOS21)
         struct NVOS21 { unsigned int hRoot, hParent, hNew, hClass;
@@ -95,6 +103,7 @@ struct MockIo : dp2p::IoOps {
                      unsigned long long dmaOffset, importedSize, sgtDma0;
                      unsigned int sgtHasPages, sgtNents; int status; };
         X51* x = (X51*)arg;
+        if (x->op == 0) x51DeviceIds.push_back(x->deviceId);
         if (x->op == 1) { x51Releases++; x->status = 0; return 0; }
         x51Imports++;
         if (x51Mode == 0) return 0;                       // sentinelle intacte -> ESCAPE_ABSENT
@@ -199,6 +208,69 @@ void t_full_path() {
   CHECK((int)m.frees.size() >= 6, "RM_FREE emis en teardown");
 }
 
+void t_multi_gpu_selection() {
+  printf("T6 selection multi-GPU par /dev/nvidiaN, instance RM distincte\n");
+  MockIo m;
+  m.x51Mode = 2;
+  m.cardGpuIds = {0x1111, 0x2222};
+  m.cardMinors = {0, 1};
+  dp2p::Session s;
+  dp2p::InitParams p;
+  p.io = &m;
+  p.wantChannels = 1;
+  p.deviceId = 7;  // instance RM distincte du minor du chemin
+  p.devPath = "/dev/nvidia0";
+  CHECK(s.init(p) == dp2p::Status::OK, "init multi-GPU");
+  dp2p::BufInfo win;
+  CHECK(s.importWindow(5, 0x100000, &win) == dp2p::Status::OK, "import multi-GPU");
+  CHECK(m.x51DeviceIds.size() == 1 && m.x51DeviceIds[0] == 0x1111,
+        "le gpu_id doit correspondre a /dev/nvidia0");
+  s.close();
+
+  MockIo second;
+  second.x51Mode = 2;
+  second.cardGpuIds = {0x1111, 0x2222};
+  second.cardMinors = {0, 1};
+  dp2p::Session secondSession;
+  dp2p::InitParams secondParams;
+  secondParams.io = &second;
+  secondParams.deviceId = 0;
+  secondParams.devPath = "/dev/nvidia1";
+  CHECK(secondSession.init(secondParams) == dp2p::Status::OK, "init second GPU");
+  dp2p::BufInfo secondWin;
+  CHECK(secondSession.importWindow(5, 0x100000, &secondWin) == dp2p::Status::OK,
+        "import second GPU");
+  CHECK(second.x51DeviceIds.size() == 1 && second.x51DeviceIds[0] == 0x2222,
+        "le gpu_id doit correspondre a /dev/nvidia1");
+  secondSession.close();
+
+  MockIo singleMismatch;
+  singleMismatch.x51Mode = 2;
+  singleMismatch.cardGpuIds = {0x3333};
+  singleMismatch.cardMinors = {0};
+  dp2p::Session singleSession;
+  dp2p::InitParams singleParams;
+  singleParams.io = &singleMismatch;
+  singleParams.deviceId = 7;
+  singleParams.devPath = "/dev/nvidia1";
+  CHECK(singleSession.init(singleParams) == dp2p::Status::NO_DEVICE,
+        "a mono-GPU fallback must not ignore a mismatched requested minor");
+  CHECK(singleMismatch.x51DeviceIds.empty(), "no import after a minor mismatch");
+
+  MockIo missing;
+  missing.x51Mode = 2;
+  missing.cardGpuIds = {0x1111, 0x2222};
+  missing.cardMinors = {0, 1};
+  dp2p::Session missingSession;
+  dp2p::InitParams missingParams;
+  missingParams.io = &missing;
+  missingParams.deviceId = 0;
+  missingParams.devPath = "/dev/nvidia7";
+  CHECK(missingSession.init(missingParams) == dp2p::Status::NO_DEVICE,
+        "un device absent du chemin doit etre refuse");
+  CHECK(missing.x51DeviceIds.empty(), "aucun import ne doit etre tente");
+}
+
 void t_timeout() {
   printf("T5 pas de completion -> TIMEOUT propre\n");
   MockIo m; m.x51Mode = 2;
@@ -223,6 +295,7 @@ int main() {
   t_escape_absent();
   t_privilege();
   t_full_path();
+  t_multi_gpu_selection();
   t_timeout();
   if (failures) { printf("RESULTAT: %d ECHEC(S)\n", failures); return 1; }
   printf("RESULTAT: AUTOTEST_MOCK_OK\n");

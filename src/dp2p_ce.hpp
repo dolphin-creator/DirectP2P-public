@@ -48,7 +48,7 @@ struct IoOps {
 IoOps* realIoOps();  // ioctl(2)/mmap(2)/open(2)/close(2)
 
 struct InitParams {
-  std::uint32_t deviceId = 0;              // deviceId NVIDIA (deployment-specific)
+  std::uint32_t deviceId = 0;              // instance RM pour CL_DEVICE_0 ; devPath sélectionne le minor XCARD_INFO
   const char* ctlPath = "/dev/nvidiactl";
   const char* devPath = "/dev/nvidia0";
   const char* amdResourceSysfs = nullptr;  // ex. /sys/bus/pci/devices/<AMD_PCI>/resource

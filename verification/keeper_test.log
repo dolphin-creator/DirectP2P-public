@@ -1,0 +1,6 @@
+Normalized program output; build commands and absolute paths were removed.
+K1 keeper double start and idempotent stop
+K2 keeper cleanup after repeated init failures
+K3 CUDA device selection and startup error propagation
+KEEPER_LIFECYCLE_TESTS_OK
+Exit code: 0

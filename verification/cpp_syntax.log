@@ -1,3 +1,4 @@
 g++ -std=c++17 -Isrc -fsyntax-only src/dp2p_ce.cpp
 g++ -std=c++17 -Isrc -fsyntax-only src/dp2p_link.cpp src/dp2p_test_e2e.cpp
 g++ -std=c++17 -Isrc -fsyntax-only src/test_dp2p_ce_mock.cpp
+EXIT_CODE=0 (all three commands)

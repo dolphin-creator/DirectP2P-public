@@ -1,8 +1,9 @@
-Normalized program output; the build command and absolute build path were removed.
+Normalized program output; build commands and absolute paths were removed.
 T1 backend reel sans nvidia -> NO_DEVICE
 T2 escape absent -> ESCAPE_ABSENT
 T3 status 0x1B -> PRIVILEGE_REQUIS
 T4 chemin complet (fenetre, CE push, completion, teardown)
+T6 selection multi-GPU par /dev/nvidiaN, instance RM distincte
 T5 pas de completion -> TIMEOUT propre
 RESULTAT: AUTOTEST_MOCK_OK
 Exit code: 0

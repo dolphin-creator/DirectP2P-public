@@ -14,13 +14,30 @@ python3 results/curve_092721_092758/analyze_baseline.py \
   results/curve_092721_092758
 ```
 
-The first command builds and runs `test_dp2p_ce_mock`. The second runs the synthetic clock64/globaltimer analyzer test. The remaining commands reanalyze the sanitized archived JSON and write derived analysis files. They do not launch benchmarks or access GPU devices.
+`make test` builds and runs the CPU mock, link/session lifecycle tests, and keeper lifecycle tests. The other commands run the synthetic clock64/globaltimer analyzer test and reanalyze sanitized archived JSON. None of these commands launches a GPU benchmark or accesses a GPU device.
+
+## Benchmark configuration
+
+The public benchmark sources use caller-supplied configuration rather than private deployment values:
+
+```sh
+export DP2P_AMD_BDF='<AMD_BDF>'
+export DP2P_AMD_RENDER_MINOR='<AMD_RENDER_MINOR>'
+export DP2P_NV_BDF='<NV_BDF>'
+export DP2P_NV_DEVICE_INDEX='<optional-NVIDIA-device-index>'
+export DP2P_WORKDIR="$PWD/work"
+export DP2P_TINYGRAD_PATH='<optional-tinygrad-checkout>'
+```
+
+`DP2P_HEALTH_URL` is optional and disabled when unset. `DP2P_AMD_RENDER_MINOR` is required by KFD partner programs that need an explicit render minor; `DP2P_NV_DEVICE_INDEX` defaults to `0`. `NVCC` defaults to `nvcc`. See `benchmarks/README.md` for the source map and per-directory historical summaries.
+
+Direct VRAM/rBAR and escape-based modes require an authorized target, appropriate privileges, and the applicable X51 patch where required. They do not fall back to GTT or host memory. No root helper script is included or required by the CPU checks.
 
 ## GPU targets (not verified here)
 
-`make gpu` is an explicit build target for the existing C++/HIP programs. It requires the target's CUDA/HIP toolchain and headers. It was not executed during this packaging pass. The separate NVIDIA patch and its reference procedures are documented in `nvidia/README.md`.
+`make gpu` is an explicit build target for the existing C++/HIP programs. It requires the target's CUDA/HIP toolchain and headers. It was not executed during this packaging pass. HIP headers are unavailable in this environment, so no HIP build is claimed. The separate NVIDIA patch and its reference procedures are documented in `nvidia/README.md`.
 
-The end-to-end binary supports options including `--rounds`, `--bulk-mib`, `--coexist`, `--smoke`, `--iso`, `--pp`, and `--keep`. A deployment-specific example is in `README.md`; it is a template, not a validated run. The default `importMode=1` is the GTT path. `importMode=0`/`--escape` is privileged and is not included as a validated or reproduced path.
+The end-to-end binary supports options including `--rounds`, `--bulk-mib`, `--coexist`, `--smoke`, `--iso`, `--pp`, and `--keep`. The default `importMode=1` is the GTT path. The high-level `Link` façade rejects `importMode=0`; use the dedicated benchmark sources for an authorized Direct VRAM/rBAR experiment.
 
 ## Evidence analysis conventions
 

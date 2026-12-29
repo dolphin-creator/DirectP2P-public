@@ -9,6 +9,7 @@
 
 #include <errno.h>
 #include <fcntl.h>
+#include <future>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -47,26 +48,43 @@ Link::Link() {}
 Link::~Link() { close(); }
 
 Status Link::init(const LinkParams& p) {
+  // Nettoie un éventuel état partiel ou une initialisation précédente. close()
+  // est idempotent et doit toujours être appelé avant de réutiliser l'objet.
+  close();
+  closed_ = false;
   p_ = p;
   // Deployment identifiers are supplied by the caller, not baked into public copies.
   if (!p_.amdRenderPath) p_.amdRenderPath = getenv("DP2P_AMD_RENDER_PATH");
   if (!p_.amdBdf) p_.amdBdf = getenv("DP2P_AMD_BDF");
   if (!p_.amdRenderPath || !p_.amdBdf) {
     fprintf(stderr, "DP2P configuration: set DP2P_AMD_RENDER_PATH and DP2P_AMD_BDF\n");
+    close();
     return Status::INVALID;
   }
-  if (p_.keepAwake) keeperStart();   // reveil lien en parallele (context CUDA ~1 s)
+  if (p_.importMode != 1) {
+    fprintf(stderr, "Link facade is GTT-only; use the dedicated Direct VRAM/rBAR benches for importMode=0\n");
+    close();
+    return Status::INVALID;
+  }
+  if (p_.keepAwake) {
+    Status keeperStatus = keeperStart();
+    if (keeperStatus != Status::OK) { close(); return keeperStatus; }
+  }   // reveil lien en parallele (context CUDA ~1 s)
   // 1) GEM GTT (0x2) + prime fd
   drmFd_ = ::open(p_.amdRenderPath, O_RDWR | O_CLOEXEC);
-  if (drmFd_ < 0) return Status::NO_DEVICE;
+  if (drmFd_ < 0) { close(); return Status::NO_DEVICE; }
   { DrmGem g; memset(&g, 0, sizeof g);
     g.in_ = { p.windowSize, 0x1000, 0x2 /*GTT*/, 0 };
-    if (::ioctl(drmFd_, _IOWR('d', DRM_IOC_GEM_CREATE, DrmGem), &g) < 0 || !g.out.handle)
+    if (::ioctl(drmFd_, _IOWR('d', DRM_IOC_GEM_CREATE, DrmGem), &g) < 0 || !g.out.handle) {
+      close();
       return Status::IMPORT_FAILED;
+    }
     gemHandle_ = g.out.handle; }
   { DrmPrime pr; memset(&pr, 0, sizeof pr); pr.handle = gemHandle_; pr.flags = 0; pr.fd = ~0u;
-    if (::ioctl(drmFd_, _IOWR('d', DRM_IOC_PRIME_H2F, DrmPrime), &pr) < 0 || (int)pr.fd < 0)
+    if (::ioctl(drmFd_, _IOWR('d', DRM_IOC_PRIME_H2F, DrmPrime), &pr) < 0 || (int)pr.fd < 0) {
+      close();
       return Status::IMPORT_FAILED;
+    }
     gemFd_ = (int)pr.fd; }
   // 2) session NV + canaux CE
   InitParams ip; ip.deviceId = p.nvDeviceId; ip.importMode = p_.importMode; ip.wantChannels = p.channels;
@@ -82,33 +100,53 @@ Status Link::init(const LinkParams& p) {
     s = sess_.allocBuf(BufKind::Sysmem, 0x1000, b);
     if (s != Status::OK || !b->host) { close(); return Status::RM_SETUP_FAILED; }
   }
-  closed_ = false;
   return Status::OK;
 }
 
 #ifdef DP2P_KEEPER
-void Link::keeperStart() {
+Status Link::keeperStart() {
+  if (keepThr_.joinable()) return Status::OK;  // idempotent, jamais de thread joinable écrasé
   keepStop_ = 0;
-  keepThr_ = std::thread([this] {
-    if (cudaFree(0) != cudaSuccess) return;            // init context (RM client separe)
-    char* h = nullptr; char* d = nullptr;
-    if (cudaMallocHost((void**)&h, 16384) != cudaSuccess) return;
-    if (cudaMalloc((void**)&d, 16384) != cudaSuccess) { cudaFreeHost(h); return; }
-    memset(h, 1, 16384);
-    while (!keepStop_.load()) {
-      cudaMemcpy(d, h, 16384, cudaMemcpyHostToDevice);
-      cudaMemcpy(h, d, 16384, cudaMemcpyDeviceToHost);
-      usleep(20000);
-    }
-    cudaFree(d); cudaFreeHost(h);
-  });
+  auto started = std::make_shared<std::promise<Status>>();
+  std::future<Status> future = started->get_future();
+  try {
+    keepThr_ = std::thread([this, started] {
+      Status startup = Status::OK;
+      char* h = nullptr; char* d = nullptr;
+      // Le device CUDA est thread-local : ne pas confondre avec nvDeviceId/devPath RM.
+      if (cudaSetDevice(p_.cudaDevice) != cudaSuccess) startup = Status::RM_SETUP_FAILED;
+      if (startup == Status::OK && cudaFree(0) != cudaSuccess)
+        startup = Status::RM_SETUP_FAILED;  // init context après sélection du device
+      if (startup == Status::OK && cudaMallocHost((void**)&h, 16384) != cudaSuccess)
+        startup = Status::RM_SETUP_FAILED;
+      if (startup == Status::OK && cudaMalloc((void**)&d, 16384) != cudaSuccess)
+        startup = Status::RM_SETUP_FAILED;
+      if (startup != Status::OK) {
+        if (d) cudaFree(d);
+        if (h) cudaFreeHost(h);
+        started->set_value(startup);
+        return;
+      }
+      memset(h, 1, 16384);
+      started->set_value(Status::OK);
+      while (!keepStop_.load()) {
+        if (cudaMemcpy(d, h, 16384, cudaMemcpyHostToDevice) != cudaSuccess) break;
+        if (cudaMemcpy(h, d, 16384, cudaMemcpyDeviceToHost) != cudaSuccess) break;
+        usleep(20000);
+      }
+      cudaFree(d); cudaFreeHost(h);
+    });
+  } catch (...) {
+    return Status::RM_SETUP_FAILED;
+  }
+  return future.get();
 }
 void Link::keeperStop() {
   keepStop_ = 1;
   if (keepThr_.joinable()) keepThr_.join();
 }
 #else
-void Link::keeperStart() {}
+Status Link::keeperStart() { return Status::OK; }
 void Link::keeperStop() {}
 #endif
 
@@ -410,9 +448,9 @@ Status Link::partnerFinish(PartnerStats* out, int timeoutMs) {
 }
 
 void Link::close() {
-  if (closed_) return;
-  closed_ = true;
-  keeperStop();                              // thread d'abord : jamais destructeur joinable
+  // Toujours nettoyer, même si closed_ était resté true après un init échoué.
+  // Les descripteurs et les threads sont réinitialisés pour rendre close() idempotent.
+  keeperStop();
   if (partnerPid_ > 0) {
     kill(partnerPid_, SIGTERM);              // gracieux ; jamais SIGKILL apres import actif
     int st; double t0 = now_us();
@@ -430,6 +468,8 @@ void Link::close() {
   sess_.close();
   if (gemFd_ >= 0) { ::close(gemFd_); gemFd_ = -1; }
   if (drmFd_ >= 0) { ::close(drmFd_); drmFd_ = -1; }
+  gemHandle_ = 0;
+  closed_ = true;
 }
 
 }  // namespace dp2p

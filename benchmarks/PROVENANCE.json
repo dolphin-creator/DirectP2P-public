@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "result_status": "validated_historical_not_rerun",
+  "review_branch": "review/publication-20261229-clean",
+  "review_commit": "9ebd08c81d6c714ccaf89c748e88d26fd3f9c28a",
+  "sources": [
+    {
+      "public_dir": "benchmarks/p2pbar",
+      "private_relative_source": "prototypes/r35/p2pbar",
+      "campaign_commit": "04b1193ecad3",
+      "previous_commit": "59bf8c456bac"
+    },
+    {
+      "public_dir": "benchmarks/r22e",
+      "private_relative_source": "prototypes/r22e",
+      "campaign_commit": "41e045b"
+    },
+    {
+      "public_dir": "benchmarks/x51v",
+      "private_relative_source": "prototypes/x51v",
+      "campaign_tag": "rd-2026-12-08-x51v-directvram",
+      "campaign_commit": "3f41c8b86a9ae1057885c095351a347cea3cdad2"
+    },
+    {
+      "public_dir": "benchmarks/x46b",
+      "private_relative_source": "prototypes/x46b"
+    },
+    {
+      "public_dir": "benchmarks/z2",
+      "private_relative_source": "prototypes/z2"
+    },
+    {
+      "public_dir": "benchmarks/x51z",
+      "private_relative_source": "prototypes/x51z",
+      "campaign_commit": "eff97b1",
+      "campaign_tag": "x51z-pushpush-2p42us"
+    }
+  ]
+}

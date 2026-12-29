@@ -163,6 +163,19 @@ inline double now_us() {
   return (double)t.tv_sec * 1e6 + (double)t.tv_nsec / 1e3;
 }
 
+// /dev/nvidiaN identifie le minor XCARD_INFO ; deviceId reste l'instance RM.
+inline bool nvidiaMinorFromPath(const char* path, uint32_t* minor) {
+  if (!path || !minor) return false;
+  const char* base = strrchr(path, '/');
+  base = base ? base + 1 : path;
+  if (strncmp(base, "nvidia", 6) != 0 || base[6] < '0' || base[6] > '9') return false;
+  char* end = nullptr;
+  unsigned long value = strtoul(base + 6, &end, 10);
+  if (!end || *end != '\0' || value > 0xFFFFFFFFull) return false;
+  *minor = (uint32_t)value;
+  return true;
+}
+
 struct Chan {
   uint32_t engineType = 0;
   uint32_t hTsg = 0, hCh = 0, hUm = 0, hCeObj = 0;   // hUm : unused (usermode GLOBAL par subdevice, pit 0x63)
@@ -396,25 +409,43 @@ void* Session::dbgUserdHost(int ch) const {
   return (ch >= 0 && ch < (int)im_->chans.size()) ? im_->chans[ch]->uh : nullptr; }
 
 Status Session::init(const InitParams& p0) {
+  // Une réinitialisation doit fermer l'état précédent avant de remplacer les handles.
+  close();
   Impl& I = *im_;
   I.p = p0;
   I.io = p0.io ? p0.io : realIoOps();
   I.ctl = I.io->openFd(p0.ctlPath);
   I.d0 = I.io->openFd(p0.devPath);
-  if (I.ctl < 0 || I.d0 < 0) { lastErr_ = Status::NO_DEVICE; return lastErr_; }
+  if (I.ctl < 0 || I.d0 < 0) { close(); lastErr_ = Status::NO_DEVICE; return lastErr_; }
   { struct XVER v; memset(&v, 0, sizeof v); strcpy(v.vs, "615.71.09");
     I.io->ioctlFd(I.ctl, _IOWR('F', ESC_CHECK_VERSION, XVER), &v); }
   { struct XSP sp = { 0x10000000ULL };
     I.io->ioctlFd(I.ctl, _IOW('F', ESC_SYS_PARAMS, XSP), &sp); }
   { XCARD_ARRAY cards; memset(&cards, 0, sizeof cards);
     if (I.io->ioctlFd(I.ctl, _IOWR('F', ESC_CARD_INFO, XCARD_ARRAY), &cards) < 0) {
-      lastErr_ = Status::NO_DEVICE; return lastErr_; }
-    int n = 0;
-    for (int i = 0; i < 32; i++) if (cards.all[i].valid && cards.all[i].gpu_id) { I.gpuId = cards.all[i].gpu_id; n++; }
-    if (n < 1) { lastErr_ = Status::NO_DEVICE; return lastErr_; } }
+      close(); lastErr_ = Status::NO_DEVICE; return lastErr_; }
+    int n = 0, matching = 0;
+    uint32_t requestedMinor = 0, soleGpuId = 0, selectedGpuId = 0;
+    const bool hasRequestedMinor = nvidiaMinorFromPath(p0.devPath, &requestedMinor);
+    for (int i = 0; i < 32; ++i) {
+      if (!cards.all[i].valid || !cards.all[i].gpu_id) continue;
+      ++n;
+      soleGpuId = cards.all[i].gpu_id;
+      if (hasRequestedMinor && cards.all[i].minor_number == requestedMinor) {
+        selectedGpuId = cards.all[i].gpu_id;
+        ++matching;
+      }
+    }
+    // Compatibilité mono-GPU ; en multi-GPU, /dev/nvidiaN doit désigner
+    // exactement une carte, jamais la dernière entrée arbitraire.
+    if (hasRequestedMinor) {
+      if (matching == 1) I.gpuId = selectedGpuId;
+      else { close(); lastErr_ = Status::NO_DEVICE; return lastErr_; }
+    } else if (n == 1) I.gpuId = soleGpuId;
+    else { close(); lastErr_ = Status::NO_DEVICE; return lastErr_; } }
   { struct XCP cp; memset(&cp, 0, sizeof cp);
     cp.pid = getpid(); strcpy(cp.name, "dp2p_ce");
-    if (I.rmAlloc(0, CL_ROOT, &cp, sizeof cp, &I.hClient)) { lastErr_ = Status::RM_SETUP_FAILED; return lastErr_; } }
+    if (I.rmAlloc(0, CL_ROOT, &cp, sizeof cp, &I.hClient)) { close(); lastErr_ = Status::RM_SETUP_FAILED; return lastErr_; } }
   { XRF rf = { I.ctl };
     I.io->ioctlFd(I.d0, _IOW('F', ESC_REGISTER_FD, XRF), &rf); }
   I.d1 = I.io->openFd(p0.devPath);

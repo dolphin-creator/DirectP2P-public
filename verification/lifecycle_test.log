@@ -1,0 +1,10 @@
+Normalized program output; build commands and absolute paths were removed.
+Link facade is GTT-only; use the dedicated Direct VRAM/rBAR benches for importMode=0
+L1 Link init failure cleanup with /dev/null
+  fds_before=4 after_failures=4 after_close=4
+L2 ctl open failure
+L2 device open failure
+L2 card-info failure
+L2 root-client allocation failure
+LINK_LIFECYCLE_TESTS_OK
+Exit code: 0
