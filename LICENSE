@@ -1,0 +1,69 @@
+# DirectP2P Community License 1.0
+
+**DirectP2P Community License 1.0 — distribution version.**
+
+This is a custom source-available license, not an OSI-approved license.
+
+Copyright (c) 2026 Jonathan Boisson
+
+## 1. Definitions
+
+“Licensor” means Jonathan Boisson, an individual, or an entity authorized by him in writing, only to the extent of the rights the Licensor owns or controls.
+
+“Software” means only the DirectP2P-authored original source code, documentation, and original DirectP2P userspace components that are expressly identified as part of the DirectP2P core in `NOTICE.md` and `MANIFEST.json`, and only to the extent the Licensor holds or controls the necessary rights. If a file contains third-party material, this License applies only to the DirectP2P-authored portions. Software excludes third-party components, purely independent adapters for their own code, NVIDIA upstream code, NVIDIA patches, NVIDIA kernel modules, proprietary NVIDIA binaries, and any material for which the Licensor does not hold or control redistribution rights.
+
+“Permitted Use” means any use of the Software that is not Commercial Production Use, including personal, community, educational, research, evaluation, internal research and development, experimentation, testing, non-production prototyping, modification, and redistribution for those purposes.
+
+“Research and Development Use” means internal use solely for research, development, experimentation, evaluation, testing, or non-production prototyping, including test fixtures and continuous integration used for those purposes. It does not include production deployment or operational service.
+
+“Commercial Production Use” means production deployment or operational use of the Software in a commercial context, including use by or for a business in production or internal business operations, and use in or as part of a product, service, inference engine, API, model, SDK, framework, or other software offered or operated for commercial advantage. It includes direct, indirect, embedded, hosted, managed, behind-the-scenes, and commercial sale or distribution use. Free-of-charge distribution, hosting, or use of an integrator does not exclude Commercial Production Use.
+
+Commercial Production Use does not include Research and Development Use.
+
+## 2. Copyright license
+
+Subject to this License, the Licensor grants to any person obtaining a copy of the Software and associated documentation files (the “Licensee”) a worldwide, non-exclusive, royalty-free license to use, copy, modify, merge, publish, distribute, and sublicense copies of the Software solely for Permitted Use, subject to the Commercial License Requirement below.
+
+No right to sell copies is granted under this License. Any sale or commercial distribution requires a separate written commercial license.
+
+Any redistribution or sublicense under this License must include this License, preserve the applicable notices, and preserve the Commercial License Requirement. No such redistribution or sublicense may grant a right to sell copies except under a separate written commercial license.
+
+## 3. Commercial License Requirement
+
+Any Commercial Production Use requires a separate written commercial license from the Licensor before that use begins. Any redistribution or sublicense under this License must preserve this requirement and may not relax it. Except for this requirement, this License does not restrict Permitted Use.
+
+## 4. Patent license
+
+Subject to this License, the Licensor grants a worldwide, non-exclusive, royalty-free patent license under patent claims the Licensor owns or can license or sublicense without paying royalties or other fees to an unaffiliated third party that are necessarily infringed by the Software as provided by the Licensor, excluding claims infringed solely by modifications or combinations with other software. This patent license does not grant a right to sell copies or to engage in Commercial Production Use without the required commercial license.
+
+## 5. Independent adapters and third-party components
+
+Separate software that calls, links to, or communicates with the Software may use any license, including MIT, for its own independent code, provided that its own code does not copy or modify the Software. Such independent code is not part of the Software and is not subject to this License for that independent code. This does not grant rights to use the Software outside Permitted Use. The Commercial License Requirement still applies to indirect or behind-the-scenes use through that independent code when the overall use is Commercial Production Use. Any copied or modified portion of the Software remains subject to this License, and third-party licenses and notices remain applicable.
+
+This License applies only to the Software. Components identified under other licenses keep their own terms. No third-party component is relicensed by this License, and no code without a redistributable license is reused or granted by this License.
+
+NVIDIA upstream files in the `open-gpu-kernel-modules` package are licensed under their own MIT terms, and the resulting Linux kernel module is dual licensed MIT/GPLv2 under NVIDIA’s `COPYING`. The NVIDIA patch and any patched or resulting kernel module are separate from Software and are not granted by this License. Any distribution of those materials must comply with the applicable MIT/GPLv2 terms, notices, and corresponding-source obligations. This License does not grant rights in proprietary NVIDIA binaries, `libcuda`, compiled kernel modules, or other non-redistributable components.
+
+Original DirectP2P userspace code and documentation are covered only when separately identified as part of the Software in `NOTICE.md` and `MANIFEST.json`, and only to the extent of rights actually held or controlled by the Licensor.
+
+## 6. Future versions
+
+The Licensor may designate future versions of this License or of the DirectP2P Commercial License in writing. Future versions apply only to distributions or agreements made after their effective date and do not retroactively alter licenses already granted.
+
+## 7. Breach and termination
+
+Use outside Permitted Use without the required commercial license is a material breach and may constitute copyright infringement. Licensor may terminate this License by written notice for a material breach. For a curable breach, Licensee has thirty (30) days after a written notice identifying the breach and invoking this clause to cure; if it is not cured, Licensor may terminate by a further written notice. For a breach of the Commercial License Requirement, Licensee must immediately stop the Commercial Production Use upon notice; if that use continues, Licensor may terminate by written notice without a further cure period. Upon termination, all rights granted under this License cease. Termination does not affect obligations accrued before termination, any separate written commercial license, or the terms of third-party components.
+
+## 8. Disclaimer of warranty
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT, TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW.
+
+## 9. Limitation of liability
+
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE USE OF THE SOFTWARE, TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW. NOTHING IN THIS LICENSE EXCLUDES OR LIMITS LIABILITY THAT CANNOT LAWFULLY BE EXCLUDED OR LIMITED.
+
+## 10. Other terms
+
+This License does not grant any trademark rights and does not automatically convert to another license after a date.
+
+This License is governed by French law, without regard to conflict-of-laws rules, subject to mandatory intellectual-property and consumer rules. The courts of Paris, France, have jurisdiction over disputes between professionals; consumers retain the right to use their competent courts.

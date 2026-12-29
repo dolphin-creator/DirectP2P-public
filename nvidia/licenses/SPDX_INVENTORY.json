@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "source_commit": "c8bff5400e2fc8bda4cb9a141fb596aad607a35f",
+  "method": "Read the first 30 lines of each upstream file at the exact commit and extract SPDX-FileCopyrightText and SPDX-License-Identifier; extract the added-file notice from the canonical patch.",
+  "files": [
+    {
+      "path": "kernel-open/common/inc/nv-ioctl-numbers.h",
+      "copyright": ["Copyright (c) 2020-2025 NVIDIA CORPORATION & AFFILIATES. All rights reserved."],
+      "spdx": ["MIT"]
+    },
+    {
+      "path": "kernel-open/common/inc/nv-ioctl.h",
+      "copyright": ["Copyright (c) 2020-2025 NVIDIA CORPORATION & AFFILIATES. All rights reserved."],
+      "spdx": ["MIT"]
+    },
+    {
+      "path": "kernel-open/common/inc/nv.h",
+      "copyright": ["Copyright (c) 1999-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved."],
+      "spdx": ["MIT"]
+    },
+    {
+      "path": "kernel-open/nvidia/nv-dmabuf.c",
+      "copyright": ["Copyright (c) 2022-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved."],
+      "spdx": ["MIT"]
+    },
+    {
+      "path": "kernel-open/nvidia/nv.c",
+      "copyright": ["Copyright (c) 1999-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved."],
+      "spdx": ["MIT"]
+    },
+    {
+      "path": "kernel-open/nvidia/nvidia-sources.Kbuild",
+      "copyright": [],
+      "spdx": [],
+      "note": "No SPDX header in the first 30 lines; this is not a license exemption."
+    },
+    {
+      "path": "src/common/sdk/nvidia/inc/nvos.h",
+      "copyright": ["Copyright (c) 1993-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved."],
+      "spdx": ["MIT"]
+    },
+    {
+      "path": "src/nvidia/arch/nvalloc/unix/include/nv.h",
+      "copyright": ["Copyright (c) 1999-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved."],
+      "spdx": ["MIT"]
+    },
+    {
+      "path": "src/nvidia/arch/nvalloc/unix/src/osmemdesc.c",
+      "copyright": ["Copyright (c) 2012-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved."],
+      "spdx": ["MIT"]
+    }
+  ],
+  "added_by_patch": {
+    "path": "kernel-open/nvidia/nv-dmabuf-import.c",
+    "notice_lines": [
+      "SPDX-FileCopyrightText: Copyright (c) 2026 JB O Concept",
+      "SPDX-License-Identifier: MIT OR GPL-2.0"
+    ]
+  }
+}

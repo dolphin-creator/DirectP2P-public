@@ -1,0 +1,104 @@
+{
+ "prototype": "p2pbar_v2_source_vram_double_ack",
+ "metric_perimeter": "source VRAM NVIDIA prete -> ACK1, horloge NVIDIA ; ACK2 = integrite complete hors mesure",
+ "direction": "nv2amd",
+ "wa_direct": true,
+ "mode": "direct",
+ "series_wanted": "mixed",
+ "nchain": 32,
+ "nseq": 256,
+ "nmix": 32,
+ "membar": 1,
+ "pay": 4,
+ "dl_t_ns": 20000000000,
+ "wa_is_gtt": false,
+ "sgt": {
+  "who": "W_A",
+  "sgtHasPages": 0,
+  "sgtNents": 1,
+  "placement": "VRAM_rBAR",
+  "aperture_ok": true
+ },
+ "sgt_wd": {
+  "who": "W_D",
+  "sgtHasPages": 0,
+  "sgtNents": 1,
+  "placement": "VRAM_rBAR",
+  "aperture_ok": true
+ },
+ "geometry": {
+  "zwin_exit": {
+   "entry": "E_128_32_4",
+   "grid": 128,
+   "bx": 32
+  },
+  "sp_seq": {
+   "entry": "E_128_32_4",
+   "grid": 128,
+   "bx": 32
+  },
+  "sp_pipe": {
+   "entry": "E_128_32_4",
+   "grid": 128,
+   "bx": 32
+  },
+  "chain": {
+   "entry": "E_128_32_4",
+   "grid": 128,
+   "bx": 32
+  },
+  "mix": {
+   "entry": "E_128_32_4",
+   "grid": 128,
+   "bx": 32
+  },
+  "heat": {
+   "entry": "E_128_32_4",
+   "grid": 128,
+   "bx": 32
+  },
+  "zwin_mix": {
+   "entry": "E_128_32_4",
+   "grid": 128,
+   "bx": 32
+  }
+ },
+ "series": {
+  "mixed": {
+   "label": "mixed_direct_m1_n32",
+   "n": 32,
+   "membar": 1,
+   "nvcc": 7,
+   "host_s": 0.0,
+   "rc": 0,
+   "stn": 3,
+   "n_eval": 32,
+   "viol": 0,
+   "viol_pct": 0.0,
+   "badp_total": 0,
+   "badp_max": 0,
+   "mix_sum": {
+    "n": 32,
+    "viol": 0,
+    "badp": 0
+   },
+   "rt_ack": {
+    "n": 32,
+    "med": 5.12,
+    "p95": 6.144,
+    "p05": 5.12,
+    "mn": 4.096,
+    "mx": 6.144
+   },
+   "cadence": {
+    "n": 31,
+    "med": 8.192,
+    "p95": 8.192,
+    "p05": 7.168,
+    "mn": 7.168,
+    "mx": 8.192
+   }
+  }
+ },
+ "geom_effective_note": "fork x51v: maxntid=32 FIXE (probe S1 : E_<grid>_32_4 sur toutes tailles ; E_1_1024/E_4_256 NON ACCEPTES) — CTA0 bx=32 conserve"
+}

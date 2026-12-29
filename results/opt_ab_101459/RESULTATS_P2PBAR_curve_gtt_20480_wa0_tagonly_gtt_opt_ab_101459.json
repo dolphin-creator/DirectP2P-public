@@ -1,0 +1,130 @@
+{
+ "prototype": "p2pbar_v2_source_vram_double_ack",
+ "prototype_variant": "p2pbar_v2_source_vram_double_ack_opt",
+ "metric_perimeter": "source VRAM NVIDIA prete -> ACK1, horloge NVIDIA ; ACK2 = integrite complete hors mesure",
+ "direction": "nv2amd",
+ "wa_direct": false,
+ "tagonly": true,
+ "decomp": true,
+ "unroll": 1,
+ "mode": "gtt",
+ "series_wanted": "mixed",
+ "nchain": 64,
+ "nseq": 256,
+ "nmix": 64,
+ "membar": 1,
+ "pay": 20480,
+ "dl_t_ns": 20000000000,
+ "wa_is_gtt": true,
+ "sgt": {},
+ "sgt_wd": {},
+ "geometry": {
+  "zwin_exit": {
+   "entry": "E_128_32_4",
+   "grid": 128,
+   "bx": 32
+  },
+  "sp_seq": {
+   "entry": "E_128_32_4",
+   "grid": 128,
+   "bx": 32
+  },
+  "sp_pipe": {
+   "entry": "E_128_32_4",
+   "grid": 128,
+   "bx": 32
+  },
+  "chain": {
+   "entry": "E_128_32_4",
+   "grid": 128,
+   "bx": 32
+  },
+  "mix": {
+   "entry": "E_128_32_4",
+   "grid": 128,
+   "bx": 32
+  },
+  "heat": {
+   "entry": "E_128_32_4",
+   "grid": 128,
+   "bx": 32
+  },
+  "zwin_mix": {
+   "entry": "E_128_32_4",
+   "grid": 128,
+   "bx": 32
+  }
+ },
+ "series": {
+  "mixed": {
+   "label": "mixed_gtt_m1_n64",
+   "n": 64,
+   "membar": 1,
+   "nvcc": 7,
+   "host_s": 0.0,
+   "rc": 0,
+   "stn": 3,
+   "n_eval": 64,
+   "viol": 0,
+   "viol_pct": 0.0,
+   "badp_total": 0,
+   "badp_max": 0,
+   "mix_sum": {
+    "n": 64,
+    "viol": 0,
+    "badp": 0
+   },
+   "rt_ack": {
+    "n": 64,
+    "med": 46.08,
+    "p95": 57.344,
+    "p05": 45.056,
+    "mn": 45.056,
+    "mx": 60.416
+   },
+   "cadence": {
+    "n": 63,
+    "med": 4947.968,
+    "p95": 5025.792,
+    "p05": 4902.912,
+    "mn": 4896.768,
+    "mx": 5032.96
+   },
+   "decomp": {
+    "source_to_copy_end": {
+     "n": 64,
+     "med": 6.144,
+     "p95": 7.168,
+     "p05": 6.144,
+     "mn": 6.144,
+     "mx": 7.168
+    },
+    "copy_end_to_notify": {
+     "n": 64,
+     "med": 1.024,
+     "p95": 2.048,
+     "p05": 1.024,
+     "mn": 1.024,
+     "mx": 2.048
+    },
+    "notify_to_ack1": {
+     "n": 64,
+     "med": 37.888,
+     "p95": 50.176,
+     "p05": 36.864,
+     "mn": 36.864,
+     "mx": 53.248
+    },
+    "ack1_to_ack2": {
+     "n": 64,
+     "med": 4899.84,
+     "p95": 4967.424,
+     "p05": 4854.784,
+     "mn": 4850.688,
+     "mx": 4985.856
+    }
+   }
+  }
+ },
+ "geom_effective_note": "fork x51v: maxntid=32 FIXE (probe S1 : E_<grid>_32_4 sur toutes tailles ; E_1_1024/E_4_256 NON ACCEPTES) — CTA0 bx=32 conserve"
+}

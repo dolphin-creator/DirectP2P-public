@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "status": "pass_with_documented_gpu_validation_exclusions",
+  "payload_files_before_report": 78,
+  "privacy_scan": {
+    "absolute_private_path": [],
+    "bdf": [],
+    "credential": [],
+    "internal_reference": [],
+    "hardware_operational_marker": []
+  },
+  "forbidden_artifacts": [],
+  "symlinks": [],
+  "json": {
+    "files_parsed": 31,
+    "errors": []
+  },
+  "nvidia": {
+    "sha256sums_errors": [],
+    "public_patch_sha256": "994412b56361fb390a798b720b7cc105a5d027651e97b98f7345d24d50c9837a",
+    "original_canonical_sha256": "76c75916963c14c13cb131602456323bf090d51c6af6e974ca2bbb0555960e55",
+    "different_comment_lines": [
+      44,
+      97,
+      487,
+      803,
+      804,
+      881
+    ],
+    "noncomment_differences": [],
+    "git_apply_check": "passed against clean upstream commit c8bff5400e2fc8bda4cb9a141fb596aad607a35f"
+  },
+  "cpu_checks": [
+    {
+      "name": "cpu_mock",
+      "exit_code": 0,
+      "evidence": "verification/mock_test.log"
+    },
+    {
+      "name": "clock_analyzer_unit_test",
+      "exit_code": 0,
+      "evidence": "verification/analyzer_test.log"
+    },
+    {
+      "name": "clock_archive_reanalysis",
+      "exit_code": 0,
+      "evidence": "verification/clock_analysis.log"
+    },
+    {
+      "name": "optimization_archive_reanalysis",
+      "exit_code": 0,
+      "evidence": "verification/opt_analysis.log"
+    },
+    {
+      "name": "baseline_archive_reanalysis",
+      "exit_code": 0,
+      "evidence": "verification/baseline_analysis.log"
+    },
+    {
+      "name": "cpp_syntax_check",
+      "exit_code": 0,
+      "evidence": "verification/cpp_syntax.log"
+    },
+    {
+      "name": "hip_syntax_check",
+      "exit_code": 1,
+      "expected_environment_limit": "missing hip/hip_runtime.h",
+      "evidence": "verification/hip_syntax_unavailable.log"
+    }
+  ],
+  "gpu_validation": {
+    "performed": false,
+    "note": "No GPU build, benchmark, installation, module loading, rollback, or P2P run was performed."
+  }
+}

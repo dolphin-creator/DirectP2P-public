@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "package": "directp2p-nvidia-x51-v5b-public-source",
+  "patch": {
+    "file": "patch/x51-import-kernel-v5b-public.patch",
+    "version": "v5b",
+    "public_sha256": "994412b56361fb390a798b720b7cc105a5d027651e97b98f7345d24d50c9837a",
+    "bytes": 47993,
+    "lines": 1128,
+    "diff_file_count": 10,
+    "apply_check": "passed against clean upstream commit c8bff5400e2fc8bda4cb9a141fb596aad607a35f",
+    "sanitization": "Only comments containing deployment or hardware identifiers were generalized. Code, SPDX notices, and diff structure were preserved. The original private patch is not included."
+  },
+  "original_canonical_patch": {
+    "sha256": "76c75916963c14c13cb131602456323bf090d51c6af6e974ca2bbb0555960e55",
+    "included": false,
+    "relationship": "Byte-identical source of the public patch before comment-only confidentiality sanitization"
+  },
+  "upstream_source": {
+    "repository": "https://github.com/aikitoria/open-gpu-kernel-modules",
+    "branch": "615.71.09-p2p",
+    "commit": "c8bff5400e2fc8bda4cb9a141fb596aad607a35f"
+  },
+  "directp2p_reference_tag": "p2p-v1.0",
+  "expected_srcversions": {
+    "file": "reference/expected_srcversions_x51.txt",
+    "sha256": "968fe05c1f3fc86e250e571d0f754cc482e422c5e3a5816f0eef27fdca18b808",
+    "status": "hash-verified staging copy; original remote file not independently recomputed in this packaging pass"
+  },
+  "target_module": {
+    "included": false,
+    "reported_sha256": "612228ffba782df7b99b1043b93b5733de839e4dfa19ef16f717d0f7ca3fbd82",
+    "reported_version": "615.71.09",
+    "reported_vermagic": "7.0.0-44-generic SMP preempt mod_unload modversions",
+    "reported_srcversion": "E83FD1CE7F2153EC8CE198B",
+    "status": "reported by existing artifacts only; not recomputed locally and not included"
+  },
+  "verification": {
+    "public_patch_hash_recomputed": true,
+    "public_patch_git_apply_check_passed": true,
+    "comment_only_sanitization": true,
+    "compilation_run": false,
+    "installation_run": false,
+    "module_load_run": false,
+    "restoration_run": false,
+    "functional_gpu_p2p_run": false
+  },
+  "licenses": {
+    "upstream_copying": "licenses/NVIDIA-COPYING",
+    "spdx_inventory": "licenses/SPDX_INVENTORY.json",
+    "notice": "NOTICE.md"
+  }
+}

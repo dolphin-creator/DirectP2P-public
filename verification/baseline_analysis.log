@@ -1,0 +1,71 @@
+{
+  "tags": {
+    "gtt": "092721",
+    "direct": "092758"
+  },
+  "rows": [
+    {
+      "pay": 2640,
+      "gtt_rt_us": 38.912,
+      "direct_rt_us": 15.36,
+      "gtt_cadence_us": 672.768,
+      "direct_cadence_us": 144.384,
+      "rt_ratio": 2.533333333333333,
+      "cadence_ratio": 4.659574468085107,
+      "direct_minus_gtt_us": 23.552,
+      "gtt_n": 64,
+      "direct_n": 64,
+      "viol": 0,
+      "badp": 0
+    },
+    {
+      "pay": 5120,
+      "gtt_rt_us": 40.96,
+      "direct_rt_us": 17.408,
+      "gtt_cadence_us": 1290.24,
+      "direct_cadence_us": 275.456,
+      "rt_ratio": 2.3529411764705883,
+      "cadence_ratio": 4.684014869888475,
+      "direct_minus_gtt_us": 23.552,
+      "gtt_n": 64,
+      "direct_n": 64,
+      "viol": 0,
+      "badp": 0
+    },
+    {
+      "pay": 20480,
+      "gtt_rt_us": 46.08,
+      "direct_rt_us": 22.528,
+      "gtt_cadence_us": 5024.768,
+      "direct_cadence_us": 1035.264,
+      "rt_ratio": 2.0454545454545454,
+      "cadence_ratio": 4.853610286844709,
+      "direct_minus_gtt_us": 23.552,
+      "gtt_n": 64,
+      "direct_n": 64,
+      "viol": 0,
+      "badp": 0
+    }
+  ],
+  "slope": {
+    "gtt_bytes_per_us": 2488.839285714286,
+    "direct_bytes_per_us": 2488.839285714286,
+    "gtt_GB_s_decimal": 2.4888392857142856,
+    "direct_GB_s_decimal": 2.4888392857142856,
+    "theoretical_128b130b_GB_s": 15.753846153846155,
+    "fraction_of_theoretical": 0.1579829624720982
+  },
+  "diagnostic_linear_intercept_us": {
+    "gtt": 37.85126457399103,
+    "direct": 14.299264573991032
+  },
+  "caveat": "rt_ack=source ready->ACK1; cadence includes ACK2/full validation/refill; slope is not pure PCIe bandwidth; intercept is not a physical limit.",
+  "sha256": {
+    "RESULTATS_P2PBAR_curve_direct_20480_wa1_092758.json": "1cc636aaecd586b112baf619a590aa854e5d632a8f0677e5ee5364d27dc04052",
+    "RESULTATS_P2PBAR_curve_direct_2640_wa1_092758.json": "0b171aee7091886a4e04776284a52a5ab23ad1df065d304c1d6199bca8eb4926",
+    "RESULTATS_P2PBAR_curve_direct_5120_wa1_092758.json": "3406bd46cd0de46b7d6ec02c2246dbce2e221e9e4844101964307f7f69430fa0",
+    "RESULTATS_P2PBAR_curve_gtt_20480_wa0_092721.json": "89c5450fe6168f22eb1225e00798b4e9ec2b170626949d8f0cce08e458b74aa2",
+    "RESULTATS_P2PBAR_curve_gtt_2640_wa0_092721.json": "b415c8914e04706fba345fb612c18724c0220b0988730e9eb8359f97f1d1265e",
+    "RESULTATS_P2PBAR_curve_gtt_5120_wa0_092721.json": "661c1136f82850b2afcd85fa624526ade771b2c30e20518b54b569ba67de7e0a"
+  }
+}

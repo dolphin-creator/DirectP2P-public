@@ -1,0 +1,15 @@
+Normalized NVIDIA patch verification output.
+
+Command: sha256sum nvidia/patch/x51-import-kernel-v5b-public.patch
+994412b56361fb390a798b720b7cc105a5d027651e97b98f7345d24d50c9837a  nvidia/patch/x51-import-kernel-v5b-public.patch
+
+Upstream commit: c8bff5400e2fc8bda4cb9a141fb596aad607a35f
+Command: git apply --check nvidia/patch/x51-import-kernel-v5b-public.patch
+Exit code: 0
+
+Command: sha256sum nvidia/reference/expected_srcversions_x51.txt
+968fe05c1f3fc86e250e571d0f754cc482e422c5e3a5816f0eef27fdca18b808  nvidia/reference/expected_srcversions_x51.txt
+
+Command: sha256sum nvidia/licenses/NVIDIA-COPYING licenses/NVIDIA-COPYING-615.71.09.txt
+d8e96d29bc323000e7ba56102d77c88226a7a3d0d94e2081cb4b071ae9de4a06  nvidia/licenses/NVIDIA-COPYING
+d8e96d29bc323000e7ba56102d77c88226a7a3d0d94e2081cb4b071ae9de4a06  licenses/NVIDIA-COPYING-615.71.09.txt

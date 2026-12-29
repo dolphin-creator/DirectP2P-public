@@ -1,0 +1,8 @@
+src/dp2p_partner.cpp:4:10: fatal error: hip/hip_runtime.h: No such file or directory
+    4 | #include <hip/hip_runtime.h>
+      |          ^~~~~~~~~~~~~~~~~~~
+compilation terminated.
+src/pingpong_amd_z.cpp:7:10: fatal error: hip/hip_runtime.h: No such file or directory
+    7 | #include <hip/hip_runtime.h>
+      |          ^~~~~~~~~~~~~~~~~~~
+compilation terminated.

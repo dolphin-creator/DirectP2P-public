@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "validation_label": "validated_historical_not_rerun",
+  "records": [
+    {
+      "experiment": "dp2p_ce GTT 64 MiB import",
+      "archived_result": "INIT_OK with importMode=1",
+      "source_reference": "sanitized archived DirectP2P experimental report (original private)",
+      "scope": "specific historical hardware and driver stack; not rerun"
+    },
+    {
+      "experiment": "C++ NVIDIA to HIP AMD ping-pong",
+      "rounds": 200,
+      "archived_result": "PP_ERR=0 AMD_ERR=0 AMD_ST=1 VERDICT=E2E_OK_0_ERREUR; RTT median 17.3-18.6 us with keeper, about 31 us without",
+      "source_reference": "sanitized archived DirectP2P experimental report (original private)",
+      "scope": "specific historical harness; not rerun"
+    },
+    {
+      "experiment": "CE integrity by size",
+      "sizes": "256 KiB through 32 MiB",
+      "archived_result": "bad=0/8388608 at each tested size",
+      "source_reference": "sanitized archived DirectP2P experimental report (original private)",
+      "scope": "historical report; not a current integrity certification"
+    },
+    {
+      "experiment": "standalone 32 MiB bulk",
+      "bytes": 33554432,
+      "archived_result": "vw_gbps=11.26 ws_gbps=6.91 bad=0",
+      "source_reference": "sanitized archived DirectP2P experimental report (original private)",
+      "scope": "specific historical link and configuration"
+    },
+    {
+      "experiment": "bulk and ping-pong coexistence",
+      "rounds": 200,
+      "archived_result": "VERDICT=E2E_OK_0_ERREUR",
+      "source_reference": "sanitized archived DirectP2P experimental report (original private)",
+      "scope": "the archived 1000-round coexistence reconfirmation was not completed"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+files=14 valid=14 exchanges=832 expected=832
+quantum_gcd_ns=1024 all_multiple_1024=True
+TAGONLY DELTAS (tag-base; negatif = gain)
+direct 4 {"rt_ack_med_us": 0.0, "rt_ack_p95_us": -1.024, "cadence_med_us": 0.0, "source_to_copy_end_med_us": 0.0, "copy_end_to_notify_med_us": 0.0, "notify_to_ack1_med_us": 0.0, "ack1_to_ack2_med_us": 0.0}
+direct 2640 {"rt_ack_med_us": 0.0, "rt_ack_p95_us": 1.024000000000001, "cadence_med_us": -4.095999999999975, "source_to_copy_end_med_us": 0.0, "copy_end_to_notify_med_us": 0.0, "notify_to_ack1_med_us": 0.0, "ack1_to_ack2_med_us": -4.096000000000004}
+direct 5120 {"rt_ack_med_us": 1.0239999999999974, "rt_ack_p95_us": 0.0, "cadence_med_us": 14.336000000000013, "source_to_copy_end_med_us": 0.0, "copy_end_to_notify_med_us": 0.0, "notify_to_ack1_med_us": 1.0239999999999991, "ack1_to_ack2_med_us": 12.288000000000011}
+direct 20480 {"rt_ack_med_us": 0.0, "rt_ack_p95_us": 0.0, "cadence_med_us": 4.096000000000004, "source_to_copy_end_med_us": 0.0, "copy_end_to_notify_med_us": 0.0, "notify_to_ack1_med_us": 0.0, "ack1_to_ack2_med_us": 5.1200000000000045}
+gtt 2640 {"rt_ack_med_us": -1.024000000000001, "rt_ack_p95_us": 10.240000000000002, "cadence_med_us": -1.024000000000001, "source_to_copy_end_med_us": 0.0, "copy_end_to_notify_med_us": 0.0, "notify_to_ack1_med_us": -1.024000000000001, "ack1_to_ack2_med_us": -1.024000000000001}
+gtt 5120 {"rt_ack_med_us": 0.0, "rt_ack_p95_us": 1.024000000000001, "cadence_med_us": 18.432000000000016, "source_to_copy_end_med_us": 0.0, "copy_end_to_notify_med_us": 0.0, "notify_to_ack1_med_us": 0.0, "ack1_to_ack2_med_us": 18.432000000000016}
+gtt 20480 {"rt_ack_med_us": 0.0, "rt_ack_p95_us": -3.0719999999999956, "cadence_med_us": -58.36800000000039, "source_to_copy_end_med_us": 0.0, "copy_end_to_notify_med_us": 0.0, "notify_to_ack1_med_us": 0.0, "ack1_to_ack2_med_us": -60.41600000000017}
+FITS
+gtt_base {"slope_us_per_byte": 0.00034439461883408064, "bytes_per_us": 2903.645833333334, "intercept_us": 39.02679820627803, "GB_s_decimal": 2.903645833333334}
+gtt_tagonly {"slope_us_per_byte": 0.0004017937219730941, "bytes_per_us": 2488.8392857142862, "intercept_us": 37.85126457399103, "GB_s_decimal": 2.488839285714286}
+direct_base {"slope_us_per_byte": 0.0004017937219730941, "bytes_per_us": 2488.8392857142862, "intercept_us": 14.299264573991032, "GB_s_decimal": 2.488839285714286}
+direct_tagonly {"slope_us_per_byte": 0.0004017937219730941, "bytes_per_us": 2488.8392857142862, "intercept_us": 14.299264573991032, "GB_s_decimal": 2.488839285714286}
+CLOSURE
+direct base 2640 rt 15.36 parts 15.36 cadence 147.456 rt+ack2 146.43200000000002 extra 1.0239999999999725
+direct tagonly 2640 rt 15.36 parts 15.36 cadence 143.36 rt+ack2 142.336 extra 1.024000000000001
+gtt base 2640 rt 39.936 parts 39.936 cadence 669.696 rt+ack2 669.696 extra 0.0
+gtt tagonly 2640 rt 38.912 parts 38.912 cadence 668.672 rt+ack2 667.648 extra 1.024000000000001
+direct base 5120 rt 17.408 parts 17.408 cadence 260.096 rt+ack2 260.096 extra 0.0
+direct tagonly 5120 rt 18.432 parts 18.432 cadence 274.432 rt+ack2 273.408 extra 1.024000000000001
+gtt base 5120 rt 40.96 parts 40.96 cadence 1269.76 rt+ack2 1269.76 extra 0.0
+gtt tagonly 5120 rt 40.96 parts 40.96 cadence 1288.192 rt+ack2 1288.192 extra 0.0
+direct base 20480 rt 22.528 parts 22.528 cadence 1041.408 rt+ack2 1039.36 extra 2.048000000000002
+direct tagonly 20480 rt 22.528 parts 22.528 cadence 1045.504 rt+ack2 1044.48 extra 1.0239999999998872
+gtt base 20480 rt 46.08 parts 45.056 cadence 5006.336 rt+ack2 5006.336 extra 0.0
+gtt tagonly 20480 rt 46.08 parts 45.056 cadence 4947.968 rt+ack2 4945.92 extra 2.0479999999997744
+WROTE results/opt_ab_101459/ANALYSIS.json

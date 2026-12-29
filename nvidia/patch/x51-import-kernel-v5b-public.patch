@@ -1,0 +1,1128 @@
+diff --git a/kernel-open/common/inc/nv-ioctl-numbers.h b/kernel-open/common/inc/nv-ioctl-numbers.h
+index 96dde62..80fcb90 100644
+--- a/kernel-open/common/inc/nv-ioctl-numbers.h
++++ b/kernel-open/common/inc/nv-ioctl-numbers.h
+@@ -44,6 +44,7 @@
+ #define NV_ESC_SYS_PARAMS            (NV_IOCTL_BASE + 14)
+ #define NV_ESC_EXPORT_TO_DMABUF_FD   (NV_IOCTL_BASE + 17)
+ #define NV_ESC_WAIT_OPEN_COMPLETE    (NV_IOCTL_BASE + 18)
++#define NV_ESC_X51_IMPORT_DMABUF     (NV_IOCTL_BASE + 20)
+ #ifdef NV_VMWARE
+ /*
+  * NV_ESC_INIT_GPUS: VMware-only ioctl to initialize all probed GPUs from
+diff --git a/kernel-open/common/inc/nv-ioctl.h b/kernel-open/common/inc/nv-ioctl.h
+index 8ca1642..c17e207 100644
+--- a/kernel-open/common/inc/nv-ioctl.h
++++ b/kernel-open/common/inc/nv-ioctl.h
+@@ -155,4 +155,34 @@ typedef struct nv_ioctl_wait_open_complete
+     NvU32 adapterStatus;
+ } nv_ioctl_wait_open_complete_t;
+ 
++// X51: import noyau d'un dma-buf externe (export PRIME amdgpu) vers un objet
++// memoire RM 0x0071 + mapping device optionnel.
++#define NV_X51_OP_IMPORT  0
++#define NV_X51_OP_RELEASE 1
++
++typedef struct nv_ioctl_x51_import_dmabuf
++{
++    NvS32   fd;                            // [IN]  dma-buf fd a importer
++    NvU32   op;                            // [IN]  NV_X51_OP_IMPORT / _RELEASE
++    NvU32   deviceId;                      // [IN]  GPU importateur (valide vs nv->gpu_id)
++    NvHandle hClient;                      // [IN]  client utilisateur (dest dup)
++    NvHandle hDevice;                      // [IN]  device utilisateur (parent dup + map)
++    NvHandle hVaspace;                     // [IN]  objet NV01_MEMORY_VIRTUAL (0x90), 0 = pas de map
++    NvU64   mapOffset  NV_ALIGN_BYTES(8);  // [IN]  offset dans la memoire importee
++    NvU64   mapLength  NV_ALIGN_BYTES(8);  // [IN]  taille du mapping
++    NvHandle hOsMemKernel;                 // [IN/OUT] import: 0 -> handle noyau; release: a liberer
++    NvHandle hOsMemUser;                   // [OUT] handle duplie dans le client utilisateur
++    NvU64   dmaOffset  NV_ALIGN_BYTES(8);  // [OUT] device VA rendue par NVOS46
++    NvU64   importedSize NV_ALIGN_BYTES(8);// [OUT] dma_buf->size
++    // X51d: snapshot de la 1re entree SGT rendue par l'exporteur (rempli par
++    // nv_dma_import_dma_buf_peer2peer, nv-dmabuf.c). sgtHasPages != 0 =
++    // l'exporteur a rendu des pages sysmem (repli GTT) — PAS une fenetre
++    // rBAR ; le probe X51 vérifie sgtDma0 dans l'aperture PCIe rBAR de la
++    // Exported aperture state is checked by the driver; abort if outside the aperture.
++    NvU64   sgtDma0    NV_ALIGN_BYTES(8);  // [OUT] sg_dma_address entree 0
++    NvU32   sgtHasPages;                   // [OUT] 1 = entrees avec struct page
++    NvU32   sgtNents;                      // [OUT] nb entrees mappees
++    NvS32   status;                        // [OUT] NV_STATUS
++} nv_ioctl_x51_import_dmabuf_t;
++
+ #endif
+diff --git a/kernel-open/common/inc/nv.h b/kernel-open/common/inc/nv.h
+index 3dd3760..916cbb6 100644
+--- a/kernel-open/common/inc/nv.h
++++ b/kernel-open/common/inc/nv.h
+@@ -1087,6 +1087,30 @@ struct drm_gem_object;
+ NV_STATUS NV_API_CALL nv_dma_import_sgt  (nv_dma_device_t *, struct sg_table *, struct drm_gem_object *);
+ void NV_API_CALL nv_dma_release_sgt(struct sg_table *, struct drm_gem_object *);
+ NV_STATUS NV_API_CALL nv_dma_import_dma_buf      (nv_dma_device_t *, struct dma_buf *, NvBool, NvU32 *, struct sg_table **, nv_dma_buf_t **);
++NV_STATUS NV_API_CALL nv_dma_import_dma_buf_peer2peer (nv_dma_device_t *, struct dma_buf *, NvBool, NvU32 *, struct sg_table **, nv_dma_buf_t **);
++
++// X51: handler NV_ESC_X51_IMPORT_DMABUF (voir nvidia/nv-dmabuf-import.c).
++struct nv_ioctl_x51_import_dmabuf;
++NV_STATUS NV_API_CALL nv_x51_import_dmabuf
++(
++    nv_state_t *nv,
++    nvidia_stack_t *sp,
++    struct nv_ioctl_x51_import_dmabuf *params
++);
++// X51d: destruction du client RM noyau x51 (et de ses objets 0x0071, donc de
++// leurs references dma_buf) au dechargement du module — nv.c nvidia_exit_module.
++void NV_API_CALL nv_x51_teardown(nvidia_stack_t *sp);
++// X51d: snapshot de la premiere entree SGT du dernier import dma-buf peer2peer
++// (rempli par nv_dma_import_dma_buf_peer2peer; lu par nv_x51_import_dmabuf
++// sous x51_lock — meme thread ioctl entre l'alloc RM et la lecture).
++typedef struct
++{
++    NvU64 dma0;
++    NvU32 hasPages;
++    NvU32 nents;
++    NvU32 valid;
++} nv_x51_sgt_snapshot_t;
++extern nv_x51_sgt_snapshot_t nv_x51_last_sgt;
+ NV_STATUS NV_API_CALL nv_dma_import_from_fd      (nv_dma_device_t *, NvS32, NvBool, NvU32 *, struct sg_table **, nv_dma_buf_t **);
+ void      NV_API_CALL nv_dma_release_dma_buf     (nv_dma_buf_t *);
+ 
+diff --git a/kernel-open/nvidia/nv-dmabuf-import.c b/kernel-open/nvidia/nv-dmabuf-import.c
+new file mode 100644
+index 0000000..27ee0d4
+--- /dev/null
++++ b/kernel-open/nvidia/nv-dmabuf-import.c
+@@ -0,0 +1,646 @@
++/*
++ * SPDX-FileCopyrightText: Copyright (c) 2026 JB O Concept
++ * SPDX-License-Identifier: MIT OR GPL-2.0
++ *
++ * X51: import an external AMD GPU dma-buf on the NVIDIA side:
++ * creation d'un objet memoire RM (classe 0x0071, NV01_MEMORY_SYSTEM_OS_DESCRIPTOR)
++ * a partir du pointeur noyau du dma-buf, dup vers le client appelant, puis
++ * mapping optionnel dans un NV01_MEMORY_VIRTUAL (0x90) du client via NVOS46.
++ *
++ * Pourquoi ce fichier : le RM 615 refuse les descriptorType OS_DMA_BUF_PTR /
++ * OS_SGT_PTR pour tout client dont cachedPrivilege < RS_PRIV_LEVEL_KERNEL
++ * (src/nvidia/arch/nvalloc/unix/src/osmemdesc.c:126-131, cachedPrivilege fige
++ * a src/nvidia/src/kernel/rmapi/client.c:95). La porte noyau cree donc un
++ * client RM noyau (privilege KERNEL, alloue via rm_kernel_rmapi_op,
++ * src/nvidia/arch/nvalloc/unix/src/osapi.c:5224, secInfo KERNEL de
++ * src/nvidia/src/kernel/rmapi/entry_points.c:173-193) puis dupe ses objets
++ * (NVOS4_DUP_OBJECT) vers le client userspace (rm_direct).
++ *
++ * L'attach dma-buf est force en peer2peer (nv-dmabuf.c:
++ * nv_dma_import_dma_buf_peer2peer) pour qu'amdgpu rende la fenetre BAR/rBAR
++ * (entrees sg sans struct page, sg_dma_address seules) au lieu de migrer le
++ * BO en system memory.
++ *
++ * Les structures NVOSxx ci-dessous sont des COPIES EXACTES (layout) des SDK
++ * headers du depot (kernel-open n'a pas acces a src/common/sdk a la
++ * compilation) — sources de verif: src/common/sdk/nvidia/inc/nvos.h et
++ * class/cl0080.h du MEME arbre. Le RM lit ses propres definitions ; l'ABI
++ * est identique.
++ *
++ * JAMAIS charge dans la mission X51 — compilation seulement.
++ */
++
++#include <linux/dma-buf.h>
++#include <linux/capability.h>
++#include "nv.h"
++#include "nv-linux.h"
++#include "nv-ioctl.h"
++
++/*
++ * ---------------------------------------------------------------------------
++ * Definitions locales (copie de layout — ne pas modifier sans re-verifier)
++ * nvos.h:159  NV01_FREE                        (0x00000000)
++ * nvos.h:1710 NV04_MAP_MEMORY_DMA              (0x0000002E)
++ * nvos.h:2263 NV04_DUP_OBJECT                  (0x00000037)
++ * nvos.h      NV04_ALLOC                       (0x00000015)
++ * nvos.h:1453 NVOS32_ALLOC_FLAGS_MAP_NOT_REQUIRED 0x00008000
++ * nvos.h      NVOS32_ALLOC_FLAGS_X51_DMA_IMPORT_P2P 0x80000000 (ajout X51)
++ * nvos.h:632  NVOS32_DESCRIPTOR_TYPE_OS_DMA_BUF_PTR 5
++ * cl0080.h:54 NV0080_ALLOC_PARAMETERS
++ * cl0071.h:32 NV01_MEMORY_SYSTEM_OS_DESCRIPTOR (0x00000071)
++ * nvos.h      NV_OS_DESC_MEMORY_ALLOCATION_PARAMS
++ * nv-kernel-rmapi-ops.h:40 nvidia_kernel_rmapi_ops_t
++ * ---------------------------------------------------------------------------
++ */
++#define X51_OP_FREE            0x00000000u /* NV01_FREE */
++#define X51_OP_ALLOC           0x00000015u /* NV04_ALLOC (nvos.h:461) */
++#define X51_OP_MAP_MEMORY_DMA  0x0000002Eu /* NV04_MAP_MEMORY_DMA */
++#define X51_OP_CONTROL         0x00000036u /* NV04_CONTROL (nvos.h:2226) */
++#define X51_OP_DUP_OBJECT      0x00000037u /* NV04_DUP_OBJECT */
++
++#define X51_CMD_GPU_GET_ID_INFO 0x202u /* NV0000_CTRL_CMD_GPU_GET_ID_INFO
++                                        * (ctrl0000gpu.h:75) */
++
++#define X51_CLASS_ROOT         0x00000000u /* NV01_ROOT */
++#define X51_CLASS_DEVICE       0x00000080u /* NV01_DEVICE_0 */
++#define X51_CLASS_OS_DESC_MEM  0x00000071u /* NV01_MEMORY_SYSTEM_OS_DESCRIPTOR */
++
++#define X51_DESC_TYPE_DMA_BUF_PTR 5u /* NVOS32_DESCRIPTOR_TYPE_OS_DMA_BUF_PTR */
++#define X51_DESC_TYPE_DMA_BUF_PTR_P2P 0x51u /* NVOS32_DESCRIPTOR_TYPE_X51_DMA_BUF_PTR_P2P — v5: seul canal qui survit a la conversion Os32->Os02 */
++
++#define X51_FLAG_MAP_NOT_REQUIRED 0x00008000u
++#define X51_FLAG_DMA_IMPORT_P2P   0x80000000u /* NVOS32_ALLOC_FLAGS_X51_DMA_IMPORT_P2P */
++
++typedef struct /* NVOS00_PARAMETERS (nvos.h:162) */
++{
++    NvHandle hRoot;
++    NvHandle hObjectParent;
++    NvHandle hObjectOld;
++    NvV32    status;
++} x51_os00_t;
++
++typedef struct /* NVOS64_PARAMETERS (nvos.h:479) */
++{
++    NvHandle hRoot;
++    NvHandle hObjectParent;
++    NvHandle hObjectNew;
++    NvV32    hClass;
++    NvP64    pAllocParms NV_ALIGN_BYTES(8);
++    NvP64    pRightsRequested NV_ALIGN_BYTES(8);
++    NvU32    paramsSize;
++    NvU32    flags;
++    NvV32    status;
++} x51_os64_t;
++
++typedef struct /* NVOS55_PARAMETERS (nvos.h:2266) */
++{
++    NvHandle hClient;
++    NvHandle hParent;
++    NvHandle hObject;
++    NvHandle hClientSrc;
++    NvHandle hObjectSrc;
++    NvU32    flags;
++    NvU32    status;
++} x51_os55_t;
++
++typedef struct /* NVOS46_PARAMETERS (nvos.h:2168) */
++{
++    NvHandle hClient;
++    NvHandle hDevice;
++    NvHandle hDma;
++    NvHandle hMemory;
++    NvU64    offset NV_ALIGN_BYTES(8);
++    NvU64    length NV_ALIGN_BYTES(8);
++    NvV32    flags;
++    NvV32    flags2;
++    NvV32    kindOverride;
++    NvU64    dmaOffset NV_ALIGN_BYTES(8);
++    NvV32    status;
++} x51_os46_t;
++
++typedef struct /* NV_OS_DESC_MEMORY_ALLOCATION_PARAMS (nvos.h:1640) */
++{
++    NvU32 type;
++    NvU32 flags;
++    NvU32 attr;
++    NvU32 attr2;
++    NvP64 descriptor NV_ALIGN_BYTES(8);
++    NvU64 limit      NV_ALIGN_BYTES(8);
++    NvU32 descriptorType;
++    NvU32 tag;
++} x51_osdesc_params_t;
++
++typedef struct /* NV0080_ALLOC_PARAMETERS (cl0080.h:54) */
++{
++    NvU32    deviceId;
++    NvHandle hClientShare;
++    NvHandle hTargetClient;
++    NvHandle hTargetDevice;
++    NvV32    flags;
++    NvU64    vaSpaceSize NV_ALIGN_BYTES(8);
++    NvU64    vaStartInternal NV_ALIGN_BYTES(8);
++    NvU64    vaLimitInternal NV_ALIGN_BYTES(8);
++    NvV32    vaMode;
++} x51_dev_params_t;
++
++typedef struct /* NVOS54_PARAMETERS — NV04_CONTROL (nvos.h, champ a champ) */
++{
++    NvHandle hClient;
++    NvHandle hObject;
++    NvV32    cmd;
++    NvU32    flags;
++    NvP64    params NV_ALIGN_BYTES(8);
++    NvU32    paramsSize;
++    NvV32    status;
++} x51_os54_t;
++
++typedef struct /* NV0000_CTRL_GPU_GET_ID_INFO_PARAMS (ctrl0000gpu.h:83) */
++{
++    NvU32 gpuId;
++    NvU32 gpuFlags;
++    NvU32 deviceInstance;
++    NvU32 subDeviceInstance;
++    NvP64 szName NV_ALIGN_BYTES(8);
++    NvU32 sliStatus;
++    NvU32 boardId;
++    NvU32 gpuInstance;
++    NvS32 numaId;
++} x51_idinfo_t;
++
++/* nvidia_kernel_rmapi_ops_t (nv-kernel-rmapi-ops.h:40) — membres utilises. */
++typedef struct
++{
++    NvU32 op;
++    union
++    {
++        x51_os00_t free;
++        x51_os64_t alloc;
++        x51_os46_t mapMemoryDma;
++        x51_os55_t dupObject;
++        x51_os54_t control;
++    } params;
++} x51_rmapi_ops_t;
++
++/*
++ * ---------------------------------------------------------------------------
++ * Etat noyau X51 : client RM noyau singleton + un NV01_DEVICE_0 par deviceId.
++ * ---------------------------------------------------------------------------
++ */
++#define X51_MAX_DEVS 16
++static DEFINE_MUTEX(x51_lock);
++static NvHandle x51_hRoot;
++static NvU32 x51_live_imports;   /* objets 0x0071 vivants du client noyau (X51d) */
++static struct { NvU32 deviceId; NvHandle hDevice; } x51_devs[X51_MAX_DEVS];
++
++static NvHandle x51_find_device(NvU32 deviceId)
++{
++    int i;
++
++    for (i = 0; i < X51_MAX_DEVS; i++)
++        if (x51_devs[i].deviceId == deviceId && x51_devs[i].hDevice)
++            return x51_devs[i].hDevice;
++    return 0;
++}
++
++static void x51_add_device(NvU32 deviceId, NvHandle hDevice)
++{
++    int i;
++
++    for (i = 0; i < X51_MAX_DEVS; i++)
++        if (x51_devs[i].deviceId == deviceId)
++            return;
++    for (i = 0; i < X51_MAX_DEVS; i++)
++        if (!x51_devs[i].hDevice)
++        {
++            x51_devs[i].deviceId = deviceId;
++            x51_devs[i].hDevice  = hDevice;
++            return;
++        }
++}
++
++/*
++ * X51 v4 (07/12, cause racine dmesg « NV0080 device (id 18944) failed: 0x1f ») :
++ * NV0080_ALLOC_PARAMETERS.deviceId est l'INSTANCE RM, pas le GPU ID interne.
++ * Le code NVIDIA interne fait exactement deviceId = gpuGetDeviceInstance(pGpu)
++ * (kern_bus_ga100.c:90, kernel_sm_debugger_session.c:141, channel_utils.c:150,
++ * lock_stress.c:91, rmapi_utils.c:77). Resolution native exposee aux clients
++ * noyau : NV0000_CTRL_CMD_GPU_GET_ID_INFO sur le client RM — la chaine
++ * cliresCtrlCmdGpuGetIdInfo (client_resource.c:1476) -> gpumgrGetGpuIdInfo
++ * (gpu_mgr.c:2711) -> gpumgrGetGpuIdInfoV2 remplit
++ * pGpuInfo->deviceInstance = gpuGetDeviceInstance(pGpu) (gpu_mgr.c:2582).
++ * szName n'est ecrit nulle part dans ce RM (aucune reference src/nvidia) : 0.
++ */
++static NV_STATUS x51_resolve_device_instance(nvidia_stack_t *sp, NvU32 gpuId,
++                                             NvU32 *pInstance)
++{
++    x51_idinfo_t idinfo;
++    x51_rmapi_ops_t ops;
++
++    memset(&idinfo, 0, sizeof(idinfo));
++    idinfo.gpuId = gpuId;
++
++    memset(&ops, 0, sizeof(ops));
++    ops.op                            = X51_OP_CONTROL;
++    ops.params.control.hClient        = x51_hRoot;
++    ops.params.control.hObject        = x51_hRoot;
++    ops.params.control.cmd            = X51_CMD_GPU_GET_ID_INFO;
++    ops.params.control.flags          = 0;
++    ops.params.control.params         = (NvP64)(NvUPtr)&idinfo;
++    ops.params.control.paramsSize     = sizeof(idinfo);
++    rm_kernel_rmapi_op(sp, &ops);
++    if (ops.params.control.status != NV_OK)
++    {
++        nv_printf(NV_DBG_ERRORS,
++                  "X51: GPU_GET_ID_INFO (gpuId 0x%x) failed: 0x%x\n",
++                  gpuId, ops.params.control.status);
++        return ops.params.control.status;
++    }
++    if (idinfo.deviceInstance >= 32u) /* NV_MAX_DEVICES (nvlimits.h:37) */
++    {
++        nv_printf(NV_DBG_ERRORS,
++                  "X51: GPU_GET_ID_INFO returned bogus deviceInstance %u\n",
++                  idinfo.deviceInstance);
++        return NV_ERR_INVALID_DEVICE;
++    }
++    *pInstance = idinfo.deviceInstance;
++    return NV_OK;
++}
++
++/*
++ * S'assurer que le client RM noyau (privilege KERNEL — cf. en-tete) et le
++ * NV01_DEVICE_0 du GPU vise existent. Appel sous x51_lock.
++ */
++static NV_STATUS x51_ensure_kernel_client(nvidia_stack_t *sp, NvU32 deviceId,
++                                          NvHandle *phDeviceOut)
++{
++    x51_rmapi_ops_t ops;
++    NV_STATUS status = NV_OK;
++    NvHandle hDevice;
++
++    if (!x51_hRoot)
++    {
++        memset(&ops, 0, sizeof(ops));
++        ops.op                     = X51_OP_ALLOC;
++        ops.params.alloc.hRoot         = 0;
++        ops.params.alloc.hObjectParent = 0;
++        ops.params.alloc.hObjectNew    = 0;
++        ops.params.alloc.hClass         = X51_CLASS_ROOT;
++        ops.params.alloc.pAllocParms    = 0;
++        ops.params.alloc.pRightsRequested = 0;
++        ops.params.alloc.paramsSize     = 0;
++        rm_kernel_rmapi_op(sp, &ops);
++        if (ops.params.alloc.status != NV_OK)
++        {
++            nv_printf(NV_DBG_ERRORS,
++                      "X51: NV01_ROOT kernel client failed: 0x%x\n",
++                      ops.params.alloc.status);
++            return ops.params.alloc.status;
++        }
++        x51_hRoot = ops.params.alloc.hObjectNew;
++    }
++
++    hDevice = x51_find_device(deviceId);
++    if (!hDevice)
++    {
++        x51_dev_params_t devParams;
++        NvU32 rmInstance;
++
++        status = x51_resolve_device_instance(sp, deviceId, &rmInstance);
++        if (status != NV_OK)
++            return status;
++
++        memset(&devParams, 0, sizeof(devParams));
++        devParams.deviceId = rmInstance;   /* INSTANCE RM, pas le GPU ID — v4 */
++
++        memset(&ops, 0, sizeof(ops));
++        ops.op                     = X51_OP_ALLOC;
++        ops.params.alloc.hRoot         = x51_hRoot;
++        ops.params.alloc.hObjectParent = x51_hRoot;
++        ops.params.alloc.hObjectNew    = 0;
++        ops.params.alloc.hClass         = X51_CLASS_DEVICE;
++        ops.params.alloc.pAllocParms    = (NvP64)(NvUPtr)&devParams;
++        ops.params.alloc.paramsSize     = sizeof(devParams);
++        rm_kernel_rmapi_op(sp, &ops);
++        if (ops.params.alloc.status != NV_OK)
++        {
++            nv_printf(NV_DBG_ERRORS,
++                      "X51: NV0080 device (gpu_id 0x%x, rmInstance %u) failed: 0x%x\n",
++                      deviceId, rmInstance, ops.params.alloc.status);
++            status = ops.params.alloc.status;
++            return status;
++        }
++        hDevice = ops.params.alloc.hObjectNew;
++        x51_add_device(deviceId, hDevice);
++        nv_printf(NV_DBG_ERRORS,
++                  "X51: NV0080 ok (gpu_id 0x%x -> rmInstance %u, hDevice 0x%x)\n",
++                  deviceId, rmInstance, hDevice);
++    }
++
++    *phDeviceOut = hDevice;
++    return NV_OK;
++}
++
++static NV_STATUS x51_free_kernel_object(nvidia_stack_t *sp, NvHandle hDevice,
++                                        NvHandle hObject)
++{
++    x51_rmapi_ops_t ops;
++
++    memset(&ops, 0, sizeof(ops));
++    ops.op                    = X51_OP_FREE;
++    ops.params.free.hRoot         = x51_hRoot;
++    ops.params.free.hObjectParent = hDevice;
++    ops.params.free.hObjectOld    = hObject;
++    rm_kernel_rmapi_op(sp, &ops);
++    return ops.params.free.status;
++}
++
++/*
++ * nv_x51_import_dmabuf — handler de NV_ESC_X51_IMPORT_DMABUF (nv.c).
++ * Execute dans le contexte de l'ioctl /dev/nvidia<idx> (GPU = nv).
++ */
++NV_STATUS NV_API_CALL nv_x51_import_dmabuf
++(
++    nv_state_t *nv,
++    nvidia_stack_t *sp,
++    nv_ioctl_x51_import_dmabuf_t *params
++)
++{
++#if defined(CONFIG_DMA_SHARED_BUFFER)
++    NV_STATUS status = NV_OK;
++    struct dma_buf *dmabuf = NULL;
++    x51_rmapi_ops_t ops;
++    x51_osdesc_params_t memParams;
++    NvHandle hKernelDevice = 0;
++    NvHandle hMemKernel = 0;
++
++    /*
++     * X51 v3 (bpftrace + code natif, Jonathan 07/12) : NE PAS rejeter sp==NULL.
++     * nv_kmem_cache_alloc_stack (kernel-open/common/inc/nv-linux.h:847-864)
++     * retourne SUCCES avec *stack = NULL quand rm_is_altstack_in_use() est
++     * faux — c'est le fonctionnement natif NVIDIA sur x86_64 (l'altstack
++     * n'est pas utilise ; RM execute sur la pile du noyau). Tout le code
++     * natif du module (nv.c:2033, 2741, 4594, 5308 ...) passe ce sp
++     * potentiellement NULL a rm_kernel_rmapi_op sans controle. Rejeter NULL
++     * faisait retourner 0x1F avant toute autre verification — faux negatif
++     * total de l'escape (seance installee 07/12, cause racine etablie).
++     */
++    if (!nv || !params)
++        return NV_ERR_INVALID_ARGUMENT;
++
++
++    /*
++     * Garde d'acces : l'import d'un dma-buf etranger dans le GMMU est
++     * reserve a un contexte privilegie (seance root). Sans cela, tout
++     * ouvreurn de /dev/nvidia0 pourrait injecter des adresses IO arbitraires
++     * in the GPU page tables.
++     */
++    if (!capable(CAP_SYS_ADMIN))
++        return NV_ERR_INSUFFICIENT_PERMISSIONS;
++
++    if (params->deviceId != nv->gpu_id)
++        return NV_ERR_INVALID_DEVICE;
++
++    if (params->op == NV_X51_OP_RELEASE)
++    {
++        NvHandle hDevice;
++
++        mutex_lock(&x51_lock);
++        if (!x51_hRoot || !params->hOsMemKernel ||
++            !(hDevice = x51_find_device(params->deviceId)))
++        {
++            mutex_unlock(&x51_lock);
++            return NV_ERR_INVALID_ARGUMENT;
++        }
++        status = x51_free_kernel_object(sp, hDevice, params->hOsMemKernel);
++        if (status == NV_OK && x51_live_imports > 0)
++            x51_live_imports--;
++        mutex_unlock(&x51_lock);
++        return status;
++    }
++
++    if (params->op != NV_X51_OP_IMPORT)
++        return NV_ERR_INVALID_ARGUMENT;
++
++    if (!params->hClient || !params->hDevice)
++        return NV_ERR_INVALID_ARGUMENT;
++
++    dmabuf = dma_buf_get(params->fd);
++    if (IS_ERR_OR_NULL(dmabuf))
++        return NV_ERR_INVALID_ARGUMENT;
++
++    if (dmabuf->size == 0)
++    {
++        dma_buf_put(dmabuf);
++        return NV_ERR_INVALID_ARGUMENT;
++    }
++
++    mutex_lock(&x51_lock);
++
++    status = x51_ensure_kernel_client(sp, params->deviceId, &hKernelDevice);
++    if (status != NV_OK)
++        goto out_put;
++
++    memset(&memParams, 0, sizeof(memParams));
++    memParams.type           = 0; /* NVOS32_TYPE_IMAGE — ignore cote osdesc */
++    memParams.flags          = X51_FLAG_MAP_NOT_REQUIRED |
++                               X51_FLAG_DMA_IMPORT_P2P;
++    memParams.descriptor     = (NvP64)(NvUPtr)dmabuf;
++    memParams.limit          = dmabuf->size - 1;
++    memParams.descriptorType = X51_DESC_TYPE_DMA_BUF_PTR_P2P;
++
++    memset(&ops, 0, sizeof(ops));
++    ops.op                     = X51_OP_ALLOC;
++    ops.params.alloc.hRoot         = x51_hRoot;
++    ops.params.alloc.hObjectParent = hKernelDevice;
++    ops.params.alloc.hObjectNew    = 0;
++    ops.params.alloc.hClass         = X51_CLASS_OS_DESC_MEM;
++    ops.params.alloc.pAllocParms    = (NvP64)(NvUPtr)&memParams;
++    ops.params.alloc.paramsSize     = sizeof(memParams);
++    nv_x51_last_sgt.valid = 0; /* X51d: snapshot SGT de CET import uniquement */
++    rm_kernel_rmapi_op(sp, &ops);
++    if (ops.params.alloc.status != NV_OK)
++    {
++        nv_printf(NV_DBG_ERRORS,
++                  "X51: alloc 0x71 DMA_BUF_PTR failed: 0x%x\n",
++                  ops.params.alloc.status);
++        status = ops.params.alloc.status;
++        goto out_put;
++    }
++    hMemKernel = ops.params.alloc.hObjectNew;
++
++    /* X51d: remonter le snapshot SGT (premiere adresse DMA rendue par
++     * l'exporteur + drapeau pages) a l'espace utilisateur, pour le controle
++     * d'aperture rBAR dans le probe. Lecture sure : on est sous x51_lock et
++     * l'alloc qui a rempli le snapshot vient de se derouler sur ce thread. */
++    params->sgtDma0     = nv_x51_last_sgt.valid ? nv_x51_last_sgt.dma0 : 0;
++    params->sgtHasPages = nv_x51_last_sgt.valid ? nv_x51_last_sgt.hasPages : 1;
++    params->sgtNents    = nv_x51_last_sgt.valid ? nv_x51_last_sgt.nents : 0;
++
++    /*
++     * Dup vers le client appelant. Le RM valide que hParent appartient a
++     * hClient ; un hClient inconnu ou un hParent d'un autre client sont
++     * rejetes. Le bit REJECT_KERNEL_DUP_PRIVILEGE (nvos.h:2278) permet au
++     * client cible de refuser explicitement un dup depuis le noyau.
++     */
++    memset(&ops, 0, sizeof(ops));
++    ops.op                      = X51_OP_DUP_OBJECT;
++    ops.params.dupObject.hClient    = params->hClient;
++    ops.params.dupObject.hParent    = params->hDevice;
++    ops.params.dupObject.hObject    = 0;
++    ops.params.dupObject.hClientSrc = x51_hRoot;
++    ops.params.dupObject.hObjectSrc = hMemKernel;
++    ops.params.dupObject.flags      = 0; /* NV04_DUP_HANDLE_FLAGS_NONE */
++    rm_kernel_rmapi_op(sp, &ops);
++    if (ops.params.dupObject.status != NV_OK)
++    {
++        nv_printf(NV_DBG_ERRORS,
++                  "X51: NVOS55 dup into user client failed: 0x%x\n",
++                  ops.params.dupObject.status);
++        status = ops.params.dupObject.status;
++        goto out_free;
++    }
++    params->hOsMemUser = ops.params.dupObject.hObject;
++
++    if (params->hVaspace && params->mapLength)
++    {
++        memset(&ops, 0, sizeof(ops));
++        ops.op                           = X51_OP_MAP_MEMORY_DMA;
++        ops.params.mapMemoryDma.hClient      = params->hClient;
++        ops.params.mapMemoryDma.hDevice      = params->hDevice;
++        ops.params.mapMemoryDma.hDma         = params->hVaspace;
++        ops.params.mapMemoryDma.hMemory      = params->hOsMemUser;
++        ops.params.mapMemoryDma.offset       = params->mapOffset;
++        ops.params.mapMemoryDma.length       = params->mapLength;
++        ops.params.mapMemoryDma.flags        = 0;
++        ops.params.mapMemoryDma.flags2       = 0;
++        ops.params.mapMemoryDma.kindOverride = 0;
++        ops.params.mapMemoryDma.dmaOffset    = 0;
++        rm_kernel_rmapi_op(sp, &ops);
++        if (ops.params.mapMemoryDma.status != NV_OK)
++        {
++            nv_printf(NV_DBG_ERRORS,
++                      "X51: NVOS46 map failed: 0x%x\n",
++                      ops.params.mapMemoryDma.status);
++            status = ops.params.mapMemoryDma.status;
++            goto out_free;
++        }
++        params->dmaOffset = ops.params.mapMemoryDma.dmaOffset;
++    }
++
++    params->hOsMemKernel = hMemKernel;
++    params->importedSize = dmabuf->size;
++    x51_live_imports++;
++    status = NV_OK;
++    /*
++     * X51d : pas de retour anticipe en succes — on sort par out_put, qui
++     * relache TOUJOURS la reference dma_buf_get() (fd). La version X51c
++     * retournait NV_OK directement et fuyait cette reference a chaque
++     * import reussi (le dma-buf et son BO exporteur restaient pinnes).
++     */
++    goto out_put;
++
++out_free:
++    x51_free_kernel_object(sp, hKernelDevice, hMemKernel);
++out_put:
++    mutex_unlock(&x51_lock);
++    /*
++     * X51d — comptage exact des references dma_buf :
++     *  1. dma_buf_get(fd) : reference du fd, relachee ICI sur TOUTS les
++     *     chemins (succes et erreur).
++     *  2. Le memdesc 0x0071 detient SA PROPRE reference, prise par
++     *     nv_dma_import_dma_buf[_peer2peer]() via get_dma_buf()
++     *     (kernel-open/nvidia/nv-dmabuf.c:1963). Elle est portee par
++     *     nv_dma_buf->dma_buf et rendue uniquement par
++     *     nv_dma_release_dma_buf() (nv-dmabuf.c:2132 :
++     *     unmap_attachment + detach + put), appelee par le callback de
++     *     liberation enregistre a la creation —
++     *     osDestroyOsDescriptorFromDmaBuf (enregistre dans
++     *     osCreateOsDescriptorFromDmaBufPtr, osmemdesc.c:1005 ;
++     *     definition osmemdesc.c:1300-1342 : memdescUnmapIommu +
++     *     nv_unregister_sgt + nv_dma_release_dma_buf) —
++     *     donc quand la derniere reference a l'objet meurt (NV_X51_OP_RELEASE
++     *     puis dernier dup libre, ou nv_x51_teardown au dechargement du
++     *     module). Chemin d'erreur apres alloc : out_free libere l'objet
++     *     noyau (memdesc detruit -> put de la reference d'import), puis
++     *     out_put rend la reference du fd — equilibre.
++     * L'objet RM ne survit donc jamais a son dma_buf, et l'appelant peut
++     * fermer son fd dma-buf immediatement apres l'ioctl.
++     */
++    dma_buf_put(dmabuf);
++    params->status = status;
++    return status;
++#else
++    (void)nv; (void)sp; (void)params;
++    return NV_ERR_NOT_SUPPORTED;
++#endif
++}
++
++/*
++ * nv_x51_teardown — appele par nvidia_exit_module() (nv.c) au dechargement
++ * du module, AVANT nv_drivers_exit() et rm_shutdown_rm() (nv.c:1112-1127) :
++ * l'etat nv, les GPU et le RM sont encore vivants, ce que exige le
++ * destructeur des memdesc.
++ *
++ * X51d : le client noyau (x51_hRoot) n'est attache a aucun fd — sans ce
++ * teardown, rmmod le laisserait vivant avec ses objets 0x0071, chacun
++ * porteur de SA reference dma_buf (get_dma_buf nv-dmabuf.c:1960), ce qui
++ * pinnerait les buffers exportes (amdgpu) par-dela le dechargement du
++ * module.
++ *
++ * La liberation du handle du client lui-meme libere tout l'arbre :
++ * serverFreeResourceTree, quand hClient == hResource, appele
++ * _serverFreeClient (src/nvidia/src/libraries/resserv/src/rs_server.c:1399-1433),
++ * qui detruit toutes les ressources filles (devices 0x0080, objets 0x0071).
++ * Chaque memdesc importe est then detruit par le callback enregistre a sa
++ * creation, osDestroyOsDescriptorFromDmaBuf (osmemdesc.c:1005, definition
++ * osmemdesc.c:1300-1342 : memdescUnmapIommu + nv_unregister_sgt +
++ * nv_dma_release_dma_buf ->
++ * unmap+detach+put du dma_buf).
++ *
++ * Privilege : NV01_FREE via rm_kernel_rmapi_op -> Nv01FreeKernel ->
++ * _nv01Free(pArgs, NV_FALSE)
++ * (src/nvidia/src/kernel/rmapi/entry_points.c:121,304) ; XlateUserModeArgsToSecInfo
++ * (entry_points.c:173-193) rend secInfo RS_PRIV_LEVEL_KERNEL — le meme
++ * privilege qui rend possibles l'ALLOC du client noyau et le dup NVOS55.
++ *
++ * Aucun dup utilisateur ne peut survivre au module : chaque ouverture de
++ * /dev/nvidia* prend une reference sur le module (nv_open) et rmmod exige
++ * refcnt=0 (verifie par INSTALL_x51.sh [13]). Il ne reste donc sur ce chemin
++ * aucune reference externe a ces memdesc hors du client noyau.
++ */
++void NV_API_CALL nv_x51_teardown(nvidia_stack_t *sp)
++{
++    x51_rmapi_ops_t ops;
++    NvHandle hRoot;
++
++    /*
++     * X51 v3 : sp==NULL est NORMAL en fonctionnement natif (altstack off,
++     * nv-linux.h:847). rm_kernel_rmapi_op accepte sp NULL comme tous les
++     * appelants natifs du module. Ne jamais sortir tot sur sp NULL :
++     * le teardown du client noyau doit toujours s'executer.
++     */
++
++    mutex_lock(&x51_lock);
++    hRoot = x51_hRoot;
++    if (!hRoot)
++    {
++        mutex_unlock(&x51_lock);
++        return;
++    }
++
++    memset(&ops, 0, sizeof(ops));
++    ops.op                        = X51_OP_FREE;
++    ops.params.free.hRoot         = hRoot;
++    ops.params.free.hObjectParent = hRoot;
++    ops.params.free.hObjectOld    = hRoot;
++    rm_kernel_rmapi_op(sp, &ops);
++
++    nv_printf(NV_DBG_ERRORS,
++              "X51: teardown — client noyau 0x%x libere (status 0x%x), %u import(s) a relarguer\n",
++              hRoot, ops.params.free.status, x51_live_imports);
++
++    x51_hRoot = 0;
++    x51_live_imports = 0;
++    memset(x51_devs, 0, sizeof(x51_devs));
++    mutex_unlock(&x51_lock);
++}
+diff --git a/kernel-open/nvidia/nv-dmabuf.c b/kernel-open/nvidia/nv-dmabuf.c
+index 8682049..9a85c84 100644
+--- a/kernel-open/nvidia/nv-dmabuf.c
++++ b/kernel-open/nvidia/nv-dmabuf.c
+@@ -21,6 +21,7 @@
+  * DEALINGS IN THE SOFTWARE.
+  */
+ #include <linux/dma-buf.h>
++#include <linux/version.h> /* X51 v5: garde nom de champ attach_ops (move_notify vs invalidate_mappings) */
+ #include "nv-dmabuf.h"
+ 
+ #if defined(CONFIG_DMA_SHARED_BUFFER)
+@@ -1881,6 +1882,17 @@ nv_dma_buf_export(
+ #endif // CONFIG_DMA_SHARED_BUFFER
+ }
+ 
++static NV_STATUS nv_dma_import_dma_buf_ex
++(
++    nv_dma_device_t *dma_dev,
++    struct dma_buf *dma_buf,
++    NvBool is_ro_device_map,
++    NvBool peer2peer,
++    NvU32 *size,
++    struct sg_table **sgt,
++    nv_dma_buf_t **import_priv
++);
++
+ NV_STATUS NV_API_CALL nv_dma_import_dma_buf
+ (
+     nv_dma_device_t *dma_dev,
+@@ -1890,6 +1902,68 @@ NV_STATUS NV_API_CALL nv_dma_import_dma_buf
+     struct sg_table **sgt,
+     nv_dma_buf_t **import_priv
+ )
++{
++    return nv_dma_import_dma_buf_ex(dma_dev, dma_buf, is_ro_device_map,
++                                    NV_FALSE, size, sgt, import_priv);
++}
++
++// X51: meme import, mais en declarant l'importeur peer2peer afin qu'un
++// exporteur type amdgpu rende la fenetre BAR/rBAR (dma addresses) plutot
++// que de migrer silencieusement le buffer en system memory.
++// X51d: stockage du snapshot SGT declare dans nv.h (nv_x51_sgt_snapshot_t).
++nv_x51_sgt_snapshot_t nv_x51_last_sgt;
++
++// X51 v5 — contrat importeur prescrit par le noyau (include/linux/dma-buf.h)
++// et utilise par amdgpu LUI-MEME comme importeur (amdgpu_dma_buf_attach_ops:
++// .allow_peer2peer = true + callback invalidate/move). Le core initialise
++// attach->peer2peer a ops->allow_peer2peer AVANT le callback attach() de
++// l'exporteur, qui garde son veto. Sans ops, peer2peer reste false — mesure
++// 7.0.0-44 : "ATTACH entry: peer2peer=0 importer_ops=(nil)", "P2PDIST
++// retval=6" => aucun veto amdgpu, uniquement le defaut du core.
++// nv_x51_import_invalidate : no-op assumé — le BO exporteur est fixe (GEM
++// VRAM sans KFD, non movable pendant la session) ; precedent noyau : les
++// importeurs RDMA "pinned" utilisent exactement ce motif (allow_peer2peer
++// + invalidate non fonctionnelle). Durcissement production : y debrancher
++// le mapping RM.
++static void nv_x51_import_invalidate(struct dma_buf_attachment *attach)
++{
++}
++
++static const struct dma_buf_attach_ops nv_x51_attach_ops =
++{
++    .allow_peer2peer = true,
++    // Field name verified against the supported kernel header trees:
++    // Compatibility with the target kernel headers; no deployment identifiers.
++    // -> move_notify (Ubuntu neapplique pas le renommage upstream
++    // invalidate_mappings de 6.13 ; si un futur noyau le renommait,
++    // adapter ce designateur — la compilation le dira immediatement).
++    .move_notify = nv_x51_import_invalidate,
++};
++
++NV_STATUS NV_API_CALL nv_dma_import_dma_buf_peer2peer
++(
++    nv_dma_device_t *dma_dev,
++    struct dma_buf *dma_buf,
++    NvBool is_ro_device_map,
++    NvU32 *size,
++    struct sg_table **sgt,
++    nv_dma_buf_t **import_priv
++)
++{
++    return nv_dma_import_dma_buf_ex(dma_dev, dma_buf, is_ro_device_map,
++                                    NV_TRUE, size, sgt, import_priv);
++}
++
++static NV_STATUS nv_dma_import_dma_buf_ex
++(
++    nv_dma_device_t *dma_dev,
++    struct dma_buf *dma_buf,
++    NvBool is_ro_device_map,
++    NvBool peer2peer,
++    NvU32 *size,
++    struct sg_table **sgt,
++    nv_dma_buf_t **import_priv
++)
+ {
+ #if defined(CONFIG_DMA_SHARED_BUFFER)
+     nv_dma_buf_t *nv_dma_buf = NULL;
+@@ -1916,7 +1990,19 @@ NV_STATUS NV_API_CALL nv_dma_import_dma_buf
+ 
+     get_dma_buf(dma_buf);
+ 
+-    dma_attach = dma_buf_attach(dma_buf, dma_dev->dev);
++    if (peer2peer)
++    {
++        // X51 v5: attach DYNAMIQUE avec contrat importeur allow_peer2peer —
++        // motif natif amdgpu (dma_buf_dynamic_attach(dma_buf, dev,
++        // &amdgpu_dma_buf_attach_ops, obj)). Le core pose peer2peer depuis
++        // ops AVANT le callback exporteur ; l'exporteur garde son veto.
++        dma_attach = dma_buf_dynamic_attach(dma_buf, dma_dev->dev,
++                                            &nv_x51_attach_ops, NULL);
++    }
++    else
++    {
++        dma_attach = dma_buf_attach(dma_buf, dma_dev->dev);
++    }
+     if (IS_ERR_OR_NULL(dma_attach))
+     {
+         nv_printf(NV_DBG_ERRORS, "Can't attach dma_buf!\n");
+@@ -1925,6 +2011,54 @@ NV_STATUS NV_API_CALL nv_dma_import_dma_buf
+         goto dma_buf_attach_fail;
+     }
+ 
++    if (peer2peer)
++    {
++        // X51: l'importateur (ce GPU NVIDIA) demande un attach peer-to-peer
++        // pour qu'un exporteur amdgpu rende la fenetre BAR/rBAR du BO
++        // (entrees sg SANS struct page, sg_dma_address seules) au lieu de
++        // migrer silencieusement le buffer en system memory.
++        //
++        // X51d — arbitrage avec l'exporteur. Noyau 7.0.0-44 :
++        // struct dma_buf_attachment { bool peer2peer; }
++        // (include/linux/dma-buf.h:489-497 de l'arbre d'en-tetes cible) ;
++        // dma_buf_attach() est l'API 2-args (dma-buf.h:560). dma_buf_attach
++        // demarre peer2peer a vrai (importeur = ce GPU = dma_dev->dev, le
++        // device du GPU NVIDIA qui cartographiera — osmemdesc.c:1166
++        // GetDmaDeviceForImport(nv du deviceId valide) ; le handle du ioctl
++        // a verifie params->deviceId == nv->gpu_id, nv-dmabuf-import.c:212)
++        // et le callback attach() de l'exporteur ARBITRE ensuite :
++        // amdgpu_dma_buf_attach() (drivers/gpu/drm/amd/amdgpu/amdgpu_dma_buf.c)
++        // met attach->peer2peer = false si (a) surface VRAM avec DCC sur
++        // GFX12+ (including newer AMD GPUs), (b) neither XGMI nor pci_p2pdma_distance(),
++        // (c) runtime PM de l'exporteur inactif. amdgpu_dma_buf_map() ne
++        // choisit le chemin VRAM/aperture (amdgpu_vram_mgr_alloc_sgt) que si
++        // attach->peer2peer est encore vrai au MAP — le present set est donc
++        // bien place AVANT dma_buf_map_attachment() et apres dma_buf_attach().
++        //
++        // Valeur relevee juste apres l'attach, tracee ci-dessous : si
++        // l'exporteur a descendu le drapeau (ex. DCC GFX12), le re-forcer
++        // serait un contournement du veto (acceder a une surface comprimee
++        // sans ses metadonnees). On ne re-force que si le drapeau n'a jamais
++        // ete pose (semantics d'importeur), et la trace SGT ci-dessous est
++        // l'arbitre de la seance : page=NO + dma=rBAR = vraie fenetre P2P ;
++        // page=YES = repli GTT/sysmem de l'exporteur (NON-P2P — le probe
++        // x51_probe le rendra visuellement via son verdict ECRITURE_*).
++        nv_printf(NV_DBG_ERRORS,
++                  "X51: apres dma_buf_attach(dev=%s): attach->peer2peer=%d\n",
++                  dev_name(dma_dev->dev), dma_attach->peer2peer ? 1 : 0);
++
++        if (!dma_attach->peer2peer)
++        {
++            // X51 v5: AUCUN re-force. Avec ops.allow_peer2peer=true, un
++            // peer2peer=0 ici est un VETO légitime de l'exporteur (DCC,
++            // distance, PM) — le contourner serait accéder à une surface
++            // sans ses métadonnées. Trace + repli system assumé ; le SGT
++            // ci-dessous et le verdict du probe restent l'arbitre.
++            nv_printf(NV_DBG_ERRORS,
++                      "X51: VETO exporteur — peer2peer=0 apres attach() avec ops (drapeau jamais re-force); voir trace sgt\n");
++        }
++    }
++
+     if (is_ro_device_map)
+     {
+         // Try RO only dma mapping.
+@@ -1950,6 +2084,46 @@ NV_STATUS NV_API_CALL nv_dma_import_dma_buf
+     nv_dma_buf->dma_attach = dma_attach;
+     nv_dma_buf->sgt = map_sgt;
+ 
++    // X51: trace des adresses importees — avec un exporteur amdgpu en mode
++    // peer2peer on attend des entrees SANS struct page, sg_dma_address =
++    // PA de la rBAR/RBAR de la carte AMD (iommu=pt : identite).
++    // X51d: la 1re entree + le drapeau hasPages sont exportes vers le probe
++    // via nv_x51_last_sgt (lecture par nv_x51_import_dmabuf dans la meme
++    // section critique x51_lock : l'alloc RM appelant cette fonction se
++    // deroule sous ce mutex, aucun autre importateur du chemin peer2peer
++    // n'existant, le snapshot est forcement celui de CET import).
++    {
++        struct scatterlist *sg_x51 = NULL;
++        unsigned int x51_i = 0;
++        unsigned int x51_j = 0;
++
++        nv_x51_last_sgt.valid = 0;
++        nv_x51_last_sgt.dma0 = 0;
++        nv_x51_last_sgt.hasPages = 0;
++        nv_x51_last_sgt.nents = 0;
++
++        for_each_sg(map_sgt->sgl, sg_x51, map_sgt->nents, x51_j)
++        {
++            if (x51_i == 0)
++                nv_x51_last_sgt.dma0 = (NvU64)sg_dma_address(sg_x51);
++            if (sg_page(sg_x51))
++                nv_x51_last_sgt.hasPages = 1;
++
++            if (x51_i < 8)
++            {
++                nv_printf(NV_DBG_ERRORS,
++                          "X51: sgt[%u] dma=0x%llx len=0x%x page=%s\n",
++                          x51_i,
++                          (unsigned long long)sg_dma_address(sg_x51),
++                          sg_dma_len(sg_x51),
++                          sg_page(sg_x51) ? "yes" : "NO");
++            }
++            x51_i++;
++        }
++        nv_x51_last_sgt.nents = x51_i;
++        nv_x51_last_sgt.valid = 1;
++    }
++
+     *size = dma_buf->size;
+     *import_priv = nv_dma_buf;
+     *sgt = map_sgt;
+diff --git a/kernel-open/nvidia/nv.c b/kernel-open/nvidia/nv.c
+index 34afa57..d5b8685 100644
+--- a/kernel-open/nvidia/nv.c
++++ b/kernel-open/nvidia/nv.c
+@@ -1113,6 +1113,12 @@ static void __exit nvidia_exit_module(void)
+ {
+     nvidia_stack_t *sp = __nv_init_sp;
+ 
++    // X51d : detruire le client RM noyau x51 (et ses objets 0x0071, donc
++    // leurs references dma_buf) ICI, avant nv_drivers_exit()/rm_shutdown_rm()
++    // : le destructeur des memdesc (osDestroyOsDescriptorFromDmaBufPtr)
++    // a besoin de l'etat nv et du GPU encore vivants.
++    nv_x51_teardown(sp);
++
+     nv_unregister_chrdev(NV_MINOR_DEVICE_NUMBER_CONTROL_DEVICE, 1,
+         &nv_linux_control_device_cdev);
+     nv_unregister_chrdev(0, NV_MINOR_DEVICE_NUMBER_REGULAR_MAX + 1,
+@@ -2587,6 +2593,7 @@ static NV_STATUS nv_validate_ioctl_data(unsigned int arg_cmd, size_t arg_size)
+         _NV_IOCTL_ENTRY(NV_ESC_WAIT_OPEN_COMPLETE, nv_ioctl_wait_open_complete_t, NV_FALSE),
+         _NV_IOCTL_ENTRY(NV_ESC_NUMA_INFO, nv_ioctl_numa_info_t, NV_FALSE),
+         _NV_IOCTL_ENTRY(NV_ESC_SET_NUMA_STATUS, nv_ioctl_set_numa_status_t, NV_FALSE),
++        _NV_IOCTL_ENTRY(NV_ESC_X51_IMPORT_DMABUF, nv_ioctl_x51_import_dmabuf_t, NV_FALSE),
+     };
+ 
+     status = rm_validate_ioctls(arg_cmd, arg_size);
+@@ -2978,6 +2985,18 @@ unlock:
+             break;
+         }
+ 
++        // X51: import noyau d'un dma-buf externe vers un objet memoire RM.
++        case NV_ESC_X51_IMPORT_DMABUF:
++        {
++            nv_ioctl_x51_import_dmabuf_t *params = arg_copy;
++
++            NV_ACTUAL_DEVICE_ONLY(nv);
++
++            params->status = nv_x51_import_dmabuf(nv, sp, params);
++
++            break;
++        }
++
+         default:
+             rmStatus = rm_ioctl(sp, nv, &nvlfp->nvfp, arg_cmd, arg_copy, arg_size);
+             status = ((rmStatus == NV_OK) ? 0 : -EINVAL);
+diff --git a/kernel-open/nvidia/nvidia-sources.Kbuild b/kernel-open/nvidia/nvidia-sources.Kbuild
+index 4fcf012..1ef45df 100644
+--- a/kernel-open/nvidia/nvidia-sources.Kbuild
++++ b/kernel-open/nvidia/nvidia-sources.Kbuild
+@@ -12,6 +12,7 @@ NVIDIA_SOURCES += nvidia/nv-ipc-soc.c
+ NVIDIA_SOURCES += nvidia/nv.c
+ NVIDIA_SOURCES += nvidia/nv-pci.c
+ NVIDIA_SOURCES += nvidia/nv-dmabuf.c
++NVIDIA_SOURCES += nvidia/nv-dmabuf-import.c
+ NVIDIA_SOURCES += nvidia/nv-nano-timer.c
+ NVIDIA_SOURCES += nvidia/nv-acpi.c
+ NVIDIA_SOURCES += nvidia/nv-cray.c
+diff --git a/src/common/sdk/nvidia/inc/nvos.h b/src/common/sdk/nvidia/inc/nvos.h
+index 6688d73..ef33a0b 100644
+--- a/src/common/sdk/nvidia/inc/nvos.h
++++ b/src/common/sdk/nvidia/inc/nvos.h
+@@ -1471,6 +1471,13 @@ typedef struct
+ #define NVOS32_ALLOC_FLAGS_WPR1                         0x40000000 // TODO BUG 2488672: fix alloc flag aliasing
+ #define NVOS32_ALLOC_FLAGS_ZCULL_DONT_ALLOCATE_SHARED_1X 0x80000000
+ #define NVOS32_ALLOC_FLAGS_WPR2                         0x80000000 // TODO BUG 2488672: fix alloc flag aliasing
++// X51: bit partage avec WPR2/ZCULL (jamais positions sur une allocation
++// OS-descriptor). Demande l'import dma-buf en mode peer2peer (cote noyau).
++#define NVOS32_ALLOC_FLAGS_X51_DMA_IMPORT_P2P           0x80000000
++// X51 v5: le bit NVOS32 ci-dessus est JETE par RmDeprecatedConvertOs32ToOs02Flags
++// (os_desc_mem.c:97) -> canal de propagation remplace par le descriptorType,
++// transmis intact jusqu'a osCreateMemFromOsDescriptor (prouve par v4).
++#define NVOS32_DESCRIPTOR_TYPE_X51_DMA_BUF_PTR_P2P      0x51
+ 
+ // Internal flags used for RM's allocation paths
+ #define NVOS32_ALLOC_INTERNAL_FLAGS_CLIENTALLOC         0x00000001 // RM internal flags - not sure if this should be exposed even. Keeping it here.
+diff --git a/src/nvidia/arch/nvalloc/unix/include/nv.h b/src/nvidia/arch/nvalloc/unix/include/nv.h
+index bf5e89e..f8da187 100644
+--- a/src/nvidia/arch/nvalloc/unix/include/nv.h
++++ b/src/nvidia/arch/nvalloc/unix/include/nv.h
+@@ -1085,6 +1085,7 @@ struct drm_gem_object;
+ NV_STATUS NV_API_CALL nv_dma_import_sgt  (nv_dma_device_t *, struct sg_table *, struct drm_gem_object *);
+ void NV_API_CALL nv_dma_release_sgt(struct sg_table *, struct drm_gem_object *);
+ NV_STATUS NV_API_CALL nv_dma_import_dma_buf      (nv_dma_device_t *, struct dma_buf *, NvBool, NvU32 *, struct sg_table **, nv_dma_buf_t **);
++NV_STATUS NV_API_CALL nv_dma_import_dma_buf_peer2peer (nv_dma_device_t *, struct dma_buf *, NvBool, NvU32 *, struct sg_table **, nv_dma_buf_t **);
+ NV_STATUS NV_API_CALL nv_dma_import_from_fd      (nv_dma_device_t *, NvS32, NvBool, NvU32 *, struct sg_table **, nv_dma_buf_t **);
+ void      NV_API_CALL nv_dma_release_dma_buf     (nv_dma_buf_t *);
+ 
+diff --git a/src/nvidia/arch/nvalloc/unix/src/osmemdesc.c b/src/nvidia/arch/nvalloc/unix/src/osmemdesc.c
+index 9f9b96c..8348c4c 100644
+--- a/src/nvidia/arch/nvalloc/unix/src/osmemdesc.c
++++ b/src/nvidia/arch/nvalloc/unix/src/osmemdesc.c
+@@ -47,7 +47,7 @@ static NV_STATUS osCreateOsDescriptorFromPhysAddr(OBJGPU *, NvP64, NvHandle, NvU
+ static void osDestroyOsDescriptorFromPhysAddr(PMEMORY_DESCRIPTOR);
+ 
+ static NV_STATUS osCreateOsDescriptorFromFileHandle(OBJGPU *, NvP64, NvHandle, NvU32, NvU64 *, MEMORY_DESCRIPTOR **, void**);
+-static NV_STATUS osCreateOsDescriptorFromDmaBufPtr(OBJGPU *, NvP64, NvHandle, NvU32, NvU64 *, MEMORY_DESCRIPTOR **, void**);
++static NV_STATUS osCreateOsDescriptorFromDmaBufPtr(OBJGPU *, NvP64, NvHandle, NvU32, NvU64 *, MEMORY_DESCRIPTOR **, void**, NvU32);
+ static void osDestroyOsDescriptorFromDmaBuf(PMEMORY_DESCRIPTOR);
+ static NV_STATUS osCreateOsDescriptorFromSgtPtr(OBJGPU *, NvP64, NvHandle, NvU32, NvU64 *, MEMORY_DESCRIPTOR **, void**);
+ static void osDestroyOsDescriptorFromSgt(PMEMORY_DESCRIPTOR);
+@@ -113,7 +113,8 @@ osCreateMemFromOsDescriptor
+         (descriptorType != NVOS32_DESCRIPTOR_TYPE_OS_PHYS_ADDR) &&
+         (descriptorType != NVOS32_DESCRIPTOR_TYPE_OS_FILE_HANDLE) &&
+         (descriptorType != NVOS32_DESCRIPTOR_TYPE_OS_DMA_BUF_PTR) &&
+-        (descriptorType != NVOS32_DESCRIPTOR_TYPE_OS_SGT_PTR))
++        (descriptorType != NVOS32_DESCRIPTOR_TYPE_OS_SGT_PTR) &&
++        (descriptorType != NVOS32_DESCRIPTOR_TYPE_X51_DMA_BUF_PTR_P2P))
+     {
+         return NV_ERR_NOT_SUPPORTED;
+     }
+@@ -125,7 +126,8 @@ osCreateMemFromOsDescriptor
+     //
+     if ((rmclientGetCachedPrivilege(pClient) < RS_PRIV_LEVEL_KERNEL) &&
+         ((descriptorType == NVOS32_DESCRIPTOR_TYPE_OS_DMA_BUF_PTR) ||
+-         (descriptorType == NVOS32_DESCRIPTOR_TYPE_OS_SGT_PTR)))
++         (descriptorType == NVOS32_DESCRIPTOR_TYPE_OS_SGT_PTR) ||
++         (descriptorType == NVOS32_DESCRIPTOR_TYPE_X51_DMA_BUF_PTR_P2P)))
+     {
+         return NV_ERR_NOT_SUPPORTED;
+     }
+@@ -158,7 +160,15 @@ osCreateMemFromOsDescriptor
+             break;
+         case NVOS32_DESCRIPTOR_TYPE_OS_DMA_BUF_PTR:
+             rmStatus = osCreateOsDescriptorFromDmaBufPtr(pGpu, pDescriptor,
+-                     hClient, flags, pLimit, ppMemDesc, &pPrivate);
++                     hClient, flags, pLimit, ppMemDesc, &pPrivate,
++                     descriptorType);
++            break;
++        // X51 v5: variante peer2peer selectionnee par le descriptorType lui-meme
++        // (le NVOS32 flag maison ne survit pas a la conversion Os32->Os02).
++        case NVOS32_DESCRIPTOR_TYPE_X51_DMA_BUF_PTR_P2P:
++            rmStatus = osCreateOsDescriptorFromDmaBufPtr(pGpu, pDescriptor,
++                     hClient, flags, pLimit, ppMemDesc, &pPrivate,
++                     descriptorType);
+             break;
+         case NVOS32_DESCRIPTOR_TYPE_OS_SGT_PTR:
+             rmStatus = osCreateOsDescriptorFromSgtPtr(pGpu, pDescriptor,
+@@ -1150,7 +1160,8 @@ osCreateOsDescriptorFromDmaBufPtr
+     NvU32    flags,
+     NvU64   *pLimit,
+     MEMORY_DESCRIPTOR **ppMemDesc,
+-    void    **ppPrivate
++    void    **ppPrivate,
++    NvU32    descriptorType
+ )
+ {
+     NV_STATUS rmStatus = NV_OK;
+@@ -1172,8 +1183,19 @@ osCreateOsDescriptorFromDmaBufPtr
+                   __FUNCTION__, flags);
+     }
+ 
+-    rmStatus = nv_dma_import_dma_buf(dma_dev, dmaBuf, bRoDeviceMap, &size,
+-                                     &pImportSgt, &pImportPriv);
++    if (descriptorType == NVOS32_DESCRIPTOR_TYPE_X51_DMA_BUF_PTR_P2P)
++    {
++        // X51: import peer-to-peer (BAR/rBAR d'un exporteur non-NVIDIA,
++        // typiquement amdgpu) — force attach->peer2peer cote kernel-open.
++        rmStatus = nv_dma_import_dma_buf_peer2peer(dma_dev, dmaBuf,
++                                                   bRoDeviceMap, &size,
++                                                   &pImportSgt, &pImportPriv);
++    }
++    else
++    {
++        rmStatus = nv_dma_import_dma_buf(dma_dev, dmaBuf, bRoDeviceMap, &size,
++                                         &pImportSgt, &pImportPriv);
++    }
+     if (rmStatus != NV_OK)
+     {
+         NV_PRINTF_COND(rmStatus == NV_ERR_NOT_SUPPORTED, LEVEL_INFO, LEVEL_ERROR,

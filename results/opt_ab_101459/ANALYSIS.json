@@ -1,0 +1,1371 @@
+{
+  "campaign": "opt_ab_101459",
+  "files": 14,
+  "valid_files": 14,
+  "total_exchanges": 832,
+  "expected_exchanges": 832,
+  "rows": [
+    {
+      "file": "RESULTATS_P2PBAR_curve_direct_4_wa1_smoke_base_opt_ab_101459.json",
+      "sha256": "70aa205fd0671d207dbf725895716e3f49cefde59277e58d7961f5c1f19d7c30",
+      "mode": "direct",
+      "variant": "base",
+      "pay": 4,
+      "n": 32,
+      "unroll": 1,
+      "membar": 1,
+      "checks": {
+        "rc0": true,
+        "n_eval": true,
+        "viol0": true,
+        "badp0": true,
+        "mix_n": true,
+        "mix_viol0": true,
+        "mix_badp0": true,
+        "placement": true
+      },
+      "valid": true,
+      "rt_ack": {
+        "n": 32,
+        "med": 5.12,
+        "p95": 6.144,
+        "p05": 5.12,
+        "mn": 5.12,
+        "mx": 6.144
+      },
+      "cadence": {
+        "n": 31,
+        "med": 8.192,
+        "p95": 8.192,
+        "p05": 7.168,
+        "mn": 7.168,
+        "mx": 8.192
+      },
+      "decomp": {
+        "source_to_copy_end": {
+          "n": 32,
+          "med": 0.0,
+          "p95": 1.024,
+          "p05": 0.0,
+          "mn": 0.0,
+          "mx": 1.024
+        },
+        "copy_end_to_notify": {
+          "n": 32,
+          "med": 1.024,
+          "p95": 2.048,
+          "p05": 1.024,
+          "mn": 1.024,
+          "mx": 2.048
+        },
+        "notify_to_ack1": {
+          "n": 32,
+          "med": 4.096,
+          "p95": 4.096,
+          "p05": 3.072,
+          "mn": 3.072,
+          "mx": 4.096
+        },
+        "ack1_to_ack2": {
+          "n": 32,
+          "med": 2.048,
+          "p95": 3.072,
+          "p05": 2.048,
+          "mn": 2.048,
+          "mx": 3.072
+        }
+      }
+    },
+    {
+      "file": "RESULTATS_P2PBAR_curve_direct_4_wa1_smoke_tag_opt_ab_101459.json",
+      "sha256": "5050a29f3d9bfad2324a1a84bec1a4eea24f2a0608cc7199d45d740e020f8372",
+      "mode": "direct",
+      "variant": "tagonly",
+      "pay": 4,
+      "n": 32,
+      "unroll": 1,
+      "membar": 1,
+      "checks": {
+        "rc0": true,
+        "n_eval": true,
+        "viol0": true,
+        "badp0": true,
+        "mix_n": true,
+        "mix_viol0": true,
+        "mix_badp0": true,
+        "placement": true
+      },
+      "valid": true,
+      "rt_ack": {
+        "n": 32,
+        "med": 5.12,
+        "p95": 5.12,
+        "p05": 5.12,
+        "mn": 5.12,
+        "mx": 18.432
+      },
+      "cadence": {
+        "n": 31,
+        "med": 8.192,
+        "p95": 8.192,
+        "p05": 7.168,
+        "mn": 7.168,
+        "mx": 21.504
+      },
+      "decomp": {
+        "source_to_copy_end": {
+          "n": 32,
+          "med": 0.0,
+          "p95": 1.024,
+          "p05": 0.0,
+          "mn": 0.0,
+          "mx": 1.024
+        },
+        "copy_end_to_notify": {
+          "n": 32,
+          "med": 1.024,
+          "p95": 2.048,
+          "p05": 1.024,
+          "mn": 1.024,
+          "mx": 2.048
+        },
+        "notify_to_ack1": {
+          "n": 32,
+          "med": 4.096,
+          "p95": 4.096,
+          "p05": 3.072,
+          "mn": 3.072,
+          "mx": 17.408
+        },
+        "ack1_to_ack2": {
+          "n": 32,
+          "med": 2.048,
+          "p95": 2.048,
+          "p05": 2.048,
+          "mn": 2.048,
+          "mx": 3.072
+        }
+      }
+    },
+    {
+      "file": "RESULTATS_P2PBAR_curve_direct_2640_wa1_base_direct_opt_ab_101459.json",
+      "sha256": "263c1651cc5efd58471ea98f43f02f289a238c3eec4af8944ec6e1faa40f2e72",
+      "mode": "direct",
+      "variant": "base",
+      "pay": 2640,
+      "n": 64,
+      "unroll": 1,
+      "membar": 1,
+      "checks": {
+        "rc0": true,
+        "n_eval": true,
+        "viol0": true,
+        "badp0": true,
+        "mix_n": true,
+        "mix_viol0": true,
+        "mix_badp0": true,
+        "placement": true
+      },
+      "valid": true,
+      "rt_ack": {
+        "n": 64,
+        "med": 15.36,
+        "p95": 15.36,
+        "p05": 15.36,
+        "mn": 15.36,
+        "mx": 16.384
+      },
+      "cadence": {
+        "n": 63,
+        "med": 147.456,
+        "p95": 148.48,
+        "p05": 146.432,
+        "mn": 145.408,
+        "mx": 150.528
+      },
+      "decomp": {
+        "source_to_copy_end": {
+          "n": 64,
+          "med": 1.024,
+          "p95": 2.048,
+          "p05": 1.024,
+          "mn": 1.024,
+          "mx": 2.048
+        },
+        "copy_end_to_notify": {
+          "n": 64,
+          "med": 1.024,
+          "p95": 2.048,
+          "p05": 1.024,
+          "mn": 1.024,
+          "mx": 2.048
+        },
+        "notify_to_ack1": {
+          "n": 64,
+          "med": 13.312,
+          "p95": 13.312,
+          "p05": 12.288,
+          "mn": 12.288,
+          "mx": 14.336
+        },
+        "ack1_to_ack2": {
+          "n": 64,
+          "med": 131.072,
+          "p95": 132.096,
+          "p05": 130.048,
+          "mn": 129.024,
+          "mx": 135.168
+        }
+      }
+    },
+    {
+      "file": "RESULTATS_P2PBAR_curve_direct_2640_wa1_tagonly_direct_opt_ab_101459.json",
+      "sha256": "c78de5ab8bc7ab812af3751b3f2928daaafbda5ff609c661ec2d471ac68bda57",
+      "mode": "direct",
+      "variant": "tagonly",
+      "pay": 2640,
+      "n": 64,
+      "unroll": 1,
+      "membar": 1,
+      "checks": {
+        "rc0": true,
+        "n_eval": true,
+        "viol0": true,
+        "badp0": true,
+        "mix_n": true,
+        "mix_viol0": true,
+        "mix_badp0": true,
+        "placement": true
+      },
+      "valid": true,
+      "rt_ack": {
+        "n": 64,
+        "med": 15.36,
+        "p95": 16.384,
+        "p05": 15.36,
+        "mn": 14.336,
+        "mx": 26.624
+      },
+      "cadence": {
+        "n": 63,
+        "med": 143.36,
+        "p95": 144.384,
+        "p05": 142.336,
+        "mn": 141.312,
+        "mx": 144.384
+      },
+      "decomp": {
+        "source_to_copy_end": {
+          "n": 64,
+          "med": 1.024,
+          "p95": 2.048,
+          "p05": 1.024,
+          "mn": 1.024,
+          "mx": 2.048
+        },
+        "copy_end_to_notify": {
+          "n": 64,
+          "med": 1.024,
+          "p95": 2.048,
+          "p05": 1.024,
+          "mn": 1.024,
+          "mx": 2.048
+        },
+        "notify_to_ack1": {
+          "n": 64,
+          "med": 13.312,
+          "p95": 13.312,
+          "p05": 12.288,
+          "mn": 11.264,
+          "mx": 23.552
+        },
+        "ack1_to_ack2": {
+          "n": 64,
+          "med": 126.976,
+          "p95": 129.024,
+          "p05": 125.952,
+          "mn": 116.736,
+          "mx": 129.024
+        }
+      }
+    },
+    {
+      "file": "RESULTATS_P2PBAR_curve_gtt_2640_wa0_base_gtt_opt_ab_101459.json",
+      "sha256": "3766405cd847b079dde562295b3320b91c954640d19b25411a88425c01bb1ced",
+      "mode": "gtt",
+      "variant": "base",
+      "pay": 2640,
+      "n": 64,
+      "unroll": 1,
+      "membar": 1,
+      "checks": {
+        "rc0": true,
+        "n_eval": true,
+        "viol0": true,
+        "badp0": true,
+        "mix_n": true,
+        "mix_viol0": true,
+        "mix_badp0": true,
+        "placement": true
+      },
+      "valid": true,
+      "rt_ack": {
+        "n": 64,
+        "med": 39.936,
+        "p95": 40.96,
+        "p05": 38.912,
+        "mn": 38.912,
+        "mx": 54.272
+      },
+      "cadence": {
+        "n": 63,
+        "med": 669.696,
+        "p95": 696.32,
+        "p05": 654.336,
+        "mn": 653.312,
+        "mx": 710.656
+      },
+      "decomp": {
+        "source_to_copy_end": {
+          "n": 64,
+          "med": 1.024,
+          "p95": 2.048,
+          "p05": 1.024,
+          "mn": 1.024,
+          "mx": 2.048
+        },
+        "copy_end_to_notify": {
+          "n": 64,
+          "med": 1.024,
+          "p95": 2.048,
+          "p05": 1.024,
+          "mn": 1.024,
+          "mx": 2.048
+        },
+        "notify_to_ack1": {
+          "n": 64,
+          "med": 37.888,
+          "p95": 38.912,
+          "p05": 36.864,
+          "mn": 35.84,
+          "mx": 52.224
+        },
+        "ack1_to_ack2": {
+          "n": 64,
+          "med": 629.76,
+          "p95": 646.144,
+          "p05": 613.376,
+          "mn": 612.352,
+          "mx": 670.72
+        }
+      }
+    },
+    {
+      "file": "RESULTATS_P2PBAR_curve_gtt_2640_wa0_tagonly_gtt_opt_ab_101459.json",
+      "sha256": "59c3e1cee052ef0fdb4425cdbcf68c999d306339c47934ca01d7677a447d532c",
+      "mode": "gtt",
+      "variant": "tagonly",
+      "pay": 2640,
+      "n": 64,
+      "unroll": 1,
+      "membar": 1,
+      "checks": {
+        "rc0": true,
+        "n_eval": true,
+        "viol0": true,
+        "badp0": true,
+        "mix_n": true,
+        "mix_viol0": true,
+        "mix_badp0": true,
+        "placement": true
+      },
+      "valid": true,
+      "rt_ack": {
+        "n": 64,
+        "med": 38.912,
+        "p95": 51.2,
+        "p05": 37.888,
+        "mn": 37.888,
+        "mx": 54.272
+      },
+      "cadence": {
+        "n": 63,
+        "med": 668.672,
+        "p95": 684.032,
+        "p05": 655.36,
+        "mn": 654.336,
+        "mx": 700.416
+      },
+      "decomp": {
+        "source_to_copy_end": {
+          "n": 64,
+          "med": 1.024,
+          "p95": 1.024,
+          "p05": 1.024,
+          "mn": 1.024,
+          "mx": 2.048
+        },
+        "copy_end_to_notify": {
+          "n": 64,
+          "med": 1.024,
+          "p95": 2.048,
+          "p05": 1.024,
+          "mn": 1.024,
+          "mx": 2.048
+        },
+        "notify_to_ack1": {
+          "n": 64,
+          "med": 36.864,
+          "p95": 49.152,
+          "p05": 35.84,
+          "mn": 35.84,
+          "mx": 52.224
+        },
+        "ack1_to_ack2": {
+          "n": 64,
+          "med": 628.736,
+          "p95": 644.096,
+          "p05": 615.424,
+          "mn": 614.4,
+          "mx": 659.456
+        }
+      }
+    },
+    {
+      "file": "RESULTATS_P2PBAR_curve_direct_5120_wa1_base_direct_opt_ab_101459.json",
+      "sha256": "79b5ce9af04716b49f271c3f3acb003c76efa4faca48af41498f9ee5437b4a77",
+      "mode": "direct",
+      "variant": "base",
+      "pay": 5120,
+      "n": 64,
+      "unroll": 1,
+      "membar": 1,
+      "checks": {
+        "rc0": true,
+        "n_eval": true,
+        "viol0": true,
+        "badp0": true,
+        "mix_n": true,
+        "mix_viol0": true,
+        "mix_badp0": true,
+        "placement": true
+      },
+      "valid": true,
+      "rt_ack": {
+        "n": 64,
+        "med": 17.408,
+        "p95": 18.432,
+        "p05": 15.36,
+        "mn": 15.36,
+        "mx": 24.576
+      },
+      "cadence": {
+        "n": 63,
+        "med": 260.096,
+        "p95": 261.12,
+        "p05": 259.072,
+        "mn": 258.048,
+        "mx": 262.144
+      },
+      "decomp": {
+        "source_to_copy_end": {
+          "n": 64,
+          "med": 2.048,
+          "p95": 2.048,
+          "p05": 1.024,
+          "mn": 1.024,
+          "mx": 2.048
+        },
+        "copy_end_to_notify": {
+          "n": 64,
+          "med": 1.024,
+          "p95": 2.048,
+          "p05": 1.024,
+          "mn": 1.024,
+          "mx": 2.048
+        },
+        "notify_to_ack1": {
+          "n": 64,
+          "med": 14.336,
+          "p95": 15.36,
+          "p05": 12.288,
+          "mn": 12.288,
+          "mx": 21.504
+        },
+        "ack1_to_ack2": {
+          "n": 64,
+          "med": 242.688,
+          "p95": 244.736,
+          "p05": 240.64,
+          "mn": 234.496,
+          "mx": 244.736
+        }
+      }
+    },
+    {
+      "file": "RESULTATS_P2PBAR_curve_direct_5120_wa1_tagonly_direct_opt_ab_101459.json",
+      "sha256": "943065dc9c9d47432368452c2a1dae145d9aef349a10a710f14ddb8994b33c9e",
+      "mode": "direct",
+      "variant": "tagonly",
+      "pay": 5120,
+      "n": 64,
+      "unroll": 1,
+      "membar": 1,
+      "checks": {
+        "rc0": true,
+        "n_eval": true,
+        "viol0": true,
+        "badp0": true,
+        "mix_n": true,
+        "mix_viol0": true,
+        "mix_badp0": true,
+        "placement": true
+      },
+      "valid": true,
+      "rt_ack": {
+        "n": 64,
+        "med": 18.432,
+        "p95": 18.432,
+        "p05": 17.408,
+        "mn": 16.384,
+        "mx": 21.504
+      },
+      "cadence": {
+        "n": 63,
+        "med": 274.432,
+        "p95": 275.456,
+        "p05": 272.384,
+        "mn": 271.36,
+        "mx": 278.528
+      },
+      "decomp": {
+        "source_to_copy_end": {
+          "n": 64,
+          "med": 2.048,
+          "p95": 2.048,
+          "p05": 1.024,
+          "mn": 1.024,
+          "mx": 2.048
+        },
+        "copy_end_to_notify": {
+          "n": 64,
+          "med": 1.024,
+          "p95": 1.024,
+          "p05": 1.024,
+          "mn": 1.024,
+          "mx": 5.12
+        },
+        "notify_to_ack1": {
+          "n": 64,
+          "med": 15.36,
+          "p95": 15.36,
+          "p05": 14.336,
+          "mn": 14.336,
+          "mx": 16.384
+        },
+        "ack1_to_ack2": {
+          "n": 64,
+          "med": 254.976,
+          "p95": 257.024,
+          "p05": 253.952,
+          "mn": 253.952,
+          "mx": 257.024
+        }
+      }
+    },
+    {
+      "file": "RESULTATS_P2PBAR_curve_gtt_5120_wa0_base_gtt_opt_ab_101459.json",
+      "sha256": "d4794a7f0f5fc3c02a1e0409baea295dd78e083ede183cf6eb9f75f83d8d0311",
+      "mode": "gtt",
+      "variant": "base",
+      "pay": 5120,
+      "n": 64,
+      "unroll": 1,
+      "membar": 1,
+      "checks": {
+        "rc0": true,
+        "n_eval": true,
+        "viol0": true,
+        "badp0": true,
+        "mix_n": true,
+        "mix_viol0": true,
+        "mix_badp0": true,
+        "placement": true
+      },
+      "valid": true,
+      "rt_ack": {
+        "n": 64,
+        "med": 40.96,
+        "p95": 53.248,
+        "p05": 38.912,
+        "mn": 38.912,
+        "mx": 67.584
+      },
+      "cadence": {
+        "n": 63,
+        "med": 1269.76,
+        "p95": 1311.744,
+        "p05": 1243.136,
+        "mn": 1241.088,
+        "mx": 1327.104
+      },
+      "decomp": {
+        "source_to_copy_end": {
+          "n": 64,
+          "med": 2.048,
+          "p95": 2.048,
+          "p05": 1.024,
+          "mn": 1.024,
+          "mx": 2.048
+        },
+        "copy_end_to_notify": {
+          "n": 64,
+          "med": 1.024,
+          "p95": 1.024,
+          "p05": 1.024,
+          "mn": 1.024,
+          "mx": 2.048
+        },
+        "notify_to_ack1": {
+          "n": 64,
+          "med": 37.888,
+          "p95": 50.176,
+          "p05": 36.864,
+          "mn": 36.864,
+          "mx": 65.536
+        },
+        "ack1_to_ack2": {
+          "n": 64,
+          "med": 1228.8,
+          "p95": 1259.52,
+          "p05": 1201.152,
+          "mn": 1199.104,
+          "mx": 1273.856
+        }
+      }
+    },
+    {
+      "file": "RESULTATS_P2PBAR_curve_gtt_5120_wa0_tagonly_gtt_opt_ab_101459.json",
+      "sha256": "4743af62d211da8bb97774a0b40cb4dbbef5c21aed0220d347a5ab3f2a8f091e",
+      "mode": "gtt",
+      "variant": "tagonly",
+      "pay": 5120,
+      "n": 64,
+      "unroll": 1,
+      "membar": 1,
+      "checks": {
+        "rc0": true,
+        "n_eval": true,
+        "viol0": true,
+        "badp0": true,
+        "mix_n": true,
+        "mix_viol0": true,
+        "mix_badp0": true,
+        "placement": true
+      },
+      "valid": true,
+      "rt_ack": {
+        "n": 64,
+        "med": 40.96,
+        "p95": 54.272,
+        "p05": 39.936,
+        "mn": 39.936,
+        "mx": 55.296
+      },
+      "cadence": {
+        "n": 63,
+        "med": 1288.192,
+        "p95": 1317.888,
+        "p05": 1260.544,
+        "mn": 1257.472,
+        "mx": 1328.128
+      },
+      "decomp": {
+        "source_to_copy_end": {
+          "n": 64,
+          "med": 2.048,
+          "p95": 2.048,
+          "p05": 1.024,
+          "mn": 1.024,
+          "mx": 2.048
+        },
+        "copy_end_to_notify": {
+          "n": 64,
+          "med": 1.024,
+          "p95": 2.048,
+          "p05": 1.024,
+          "mn": 1.024,
+          "mx": 2.048
+        },
+        "notify_to_ack1": {
+          "n": 64,
+          "med": 37.888,
+          "p95": 51.2,
+          "p05": 36.864,
+          "mn": 36.864,
+          "mx": 53.248
+        },
+        "ack1_to_ack2": {
+          "n": 64,
+          "med": 1247.232,
+          "p95": 1275.904,
+          "p05": 1217.536,
+          "mn": 1215.488,
+          "mx": 1288.192
+        }
+      }
+    },
+    {
+      "file": "RESULTATS_P2PBAR_curve_direct_20480_wa1_base_direct_opt_ab_101459.json",
+      "sha256": "e8086061c7e3524f3d5937f06f662480d2b1815f5907bf272f8147f046c6c097",
+      "mode": "direct",
+      "variant": "base",
+      "pay": 20480,
+      "n": 64,
+      "unroll": 1,
+      "membar": 1,
+      "checks": {
+        "rc0": true,
+        "n_eval": true,
+        "viol0": true,
+        "badp0": true,
+        "mix_n": true,
+        "mix_viol0": true,
+        "mix_badp0": true,
+        "placement": true
+      },
+      "valid": true,
+      "rt_ack": {
+        "n": 64,
+        "med": 22.528,
+        "p95": 23.552,
+        "p05": 22.528,
+        "mn": 20.48,
+        "mx": 23.552
+      },
+      "cadence": {
+        "n": 63,
+        "med": 1041.408,
+        "p95": 1042.432,
+        "p05": 1036.288,
+        "mn": 1036.288,
+        "mx": 1047.552
+      },
+      "decomp": {
+        "source_to_copy_end": {
+          "n": 64,
+          "med": 6.144,
+          "p95": 7.168,
+          "p05": 6.144,
+          "mn": 6.144,
+          "mx": 7.168
+        },
+        "copy_end_to_notify": {
+          "n": 64,
+          "med": 1.024,
+          "p95": 2.048,
+          "p05": 1.024,
+          "mn": 1.024,
+          "mx": 2.048
+        },
+        "notify_to_ack1": {
+          "n": 64,
+          "med": 15.36,
+          "p95": 15.36,
+          "p05": 14.336,
+          "mn": 13.312,
+          "mx": 15.36
+        },
+        "ack1_to_ack2": {
+          "n": 64,
+          "med": 1016.832,
+          "p95": 1018.88,
+          "p05": 1012.736,
+          "mn": 1011.712,
+          "mx": 1024.0
+        }
+      }
+    },
+    {
+      "file": "RESULTATS_P2PBAR_curve_direct_20480_wa1_tagonly_direct_opt_ab_101459.json",
+      "sha256": "0adbac8c50762be5ebf34467721037d96b0c0dbabbf9f387ce8c63b2b6a8d9a9",
+      "mode": "direct",
+      "variant": "tagonly",
+      "pay": 20480,
+      "n": 64,
+      "unroll": 1,
+      "membar": 1,
+      "checks": {
+        "rc0": true,
+        "n_eval": true,
+        "viol0": true,
+        "badp0": true,
+        "mix_n": true,
+        "mix_viol0": true,
+        "mix_badp0": true,
+        "placement": true
+      },
+      "valid": true,
+      "rt_ack": {
+        "n": 64,
+        "med": 22.528,
+        "p95": 23.552,
+        "p05": 22.528,
+        "mn": 21.504,
+        "mx": 23.552
+      },
+      "cadence": {
+        "n": 63,
+        "med": 1045.504,
+        "p95": 1048.576,
+        "p05": 1042.432,
+        "mn": 1041.408,
+        "mx": 1049.6
+      },
+      "decomp": {
+        "source_to_copy_end": {
+          "n": 64,
+          "med": 6.144,
+          "p95": 7.168,
+          "p05": 6.144,
+          "mn": 6.144,
+          "mx": 7.168
+        },
+        "copy_end_to_notify": {
+          "n": 64,
+          "med": 1.024,
+          "p95": 2.048,
+          "p05": 1.024,
+          "mn": 1.024,
+          "mx": 2.048
+        },
+        "notify_to_ack1": {
+          "n": 64,
+          "med": 15.36,
+          "p95": 15.36,
+          "p05": 14.336,
+          "mn": 13.312,
+          "mx": 15.36
+        },
+        "ack1_to_ack2": {
+          "n": 64,
+          "med": 1021.952,
+          "p95": 1025.024,
+          "p05": 1017.856,
+          "mn": 1017.856,
+          "mx": 1026.048
+        }
+      }
+    },
+    {
+      "file": "RESULTATS_P2PBAR_curve_gtt_20480_wa0_base_gtt_opt_ab_101459.json",
+      "sha256": "f82873286c7bd1ff019ad574d84bc748c3b89edc47ed40bf41aa36d157d37691",
+      "mode": "gtt",
+      "variant": "base",
+      "pay": 20480,
+      "n": 64,
+      "unroll": 1,
+      "membar": 1,
+      "checks": {
+        "rc0": true,
+        "n_eval": true,
+        "viol0": true,
+        "badp0": true,
+        "mix_n": true,
+        "mix_viol0": true,
+        "mix_badp0": true,
+        "placement": true
+      },
+      "valid": true,
+      "rt_ack": {
+        "n": 64,
+        "med": 46.08,
+        "p95": 60.416,
+        "p05": 45.056,
+        "mn": 44.032,
+        "mx": 60.416
+      },
+      "cadence": {
+        "n": 63,
+        "med": 5006.336,
+        "p95": 5064.704,
+        "p05": 4954.112,
+        "mn": 4948.992,
+        "mx": 5106.688
+      },
+      "decomp": {
+        "source_to_copy_end": {
+          "n": 64,
+          "med": 6.144,
+          "p95": 7.168,
+          "p05": 6.144,
+          "mn": 6.144,
+          "mx": 7.168
+        },
+        "copy_end_to_notify": {
+          "n": 64,
+          "med": 1.024,
+          "p95": 2.048,
+          "p05": 1.024,
+          "mn": 1.024,
+          "mx": 2.048
+        },
+        "notify_to_ack1": {
+          "n": 64,
+          "med": 37.888,
+          "p95": 52.224,
+          "p05": 37.888,
+          "mn": 36.864,
+          "mx": 53.248
+        },
+        "ack1_to_ack2": {
+          "n": 64,
+          "med": 4960.256,
+          "p95": 5016.576,
+          "p05": 4903.936,
+          "mn": 4893.696,
+          "mx": 5059.584
+        }
+      }
+    },
+    {
+      "file": "RESULTATS_P2PBAR_curve_gtt_20480_wa0_tagonly_gtt_opt_ab_101459.json",
+      "sha256": "a7c08c303fa8baa7ce7e6e9062b661d4ab82f3eb6cd46a32c5556982a7f438b4",
+      "mode": "gtt",
+      "variant": "tagonly",
+      "pay": 20480,
+      "n": 64,
+      "unroll": 1,
+      "membar": 1,
+      "checks": {
+        "rc0": true,
+        "n_eval": true,
+        "viol0": true,
+        "badp0": true,
+        "mix_n": true,
+        "mix_viol0": true,
+        "mix_badp0": true,
+        "placement": true
+      },
+      "valid": true,
+      "rt_ack": {
+        "n": 64,
+        "med": 46.08,
+        "p95": 57.344,
+        "p05": 45.056,
+        "mn": 45.056,
+        "mx": 60.416
+      },
+      "cadence": {
+        "n": 63,
+        "med": 4947.968,
+        "p95": 5025.792,
+        "p05": 4902.912,
+        "mn": 4896.768,
+        "mx": 5032.96
+      },
+      "decomp": {
+        "source_to_copy_end": {
+          "n": 64,
+          "med": 6.144,
+          "p95": 7.168,
+          "p05": 6.144,
+          "mn": 6.144,
+          "mx": 7.168
+        },
+        "copy_end_to_notify": {
+          "n": 64,
+          "med": 1.024,
+          "p95": 2.048,
+          "p05": 1.024,
+          "mn": 1.024,
+          "mx": 2.048
+        },
+        "notify_to_ack1": {
+          "n": 64,
+          "med": 37.888,
+          "p95": 50.176,
+          "p05": 36.864,
+          "mn": 36.864,
+          "mx": 53.248
+        },
+        "ack1_to_ack2": {
+          "n": 64,
+          "med": 4899.84,
+          "p95": 4967.424,
+          "p05": 4854.784,
+          "mn": 4850.688,
+          "mx": 4985.856
+        }
+      }
+    }
+  ],
+  "tagonly_pairs": [
+    {
+      "mode": "direct",
+      "pay": 4,
+      "base": {
+        "rt_ack_med_us": 5.12,
+        "cadence_med_us": 8.192
+      },
+      "tagonly": {
+        "rt_ack_med_us": 5.12,
+        "cadence_med_us": 8.192
+      },
+      "delta_tagonly_minus_base": {
+        "rt_ack_med_us": 0.0,
+        "rt_ack_p95_us": -1.024,
+        "cadence_med_us": 0.0,
+        "source_to_copy_end_med_us": 0.0,
+        "copy_end_to_notify_med_us": 0.0,
+        "notify_to_ack1_med_us": 0.0,
+        "ack1_to_ack2_med_us": 0.0
+      }
+    },
+    {
+      "mode": "direct",
+      "pay": 2640,
+      "base": {
+        "rt_ack_med_us": 15.36,
+        "cadence_med_us": 147.456
+      },
+      "tagonly": {
+        "rt_ack_med_us": 15.36,
+        "cadence_med_us": 143.36
+      },
+      "delta_tagonly_minus_base": {
+        "rt_ack_med_us": 0.0,
+        "rt_ack_p95_us": 1.024000000000001,
+        "cadence_med_us": -4.095999999999975,
+        "source_to_copy_end_med_us": 0.0,
+        "copy_end_to_notify_med_us": 0.0,
+        "notify_to_ack1_med_us": 0.0,
+        "ack1_to_ack2_med_us": -4.096000000000004
+      }
+    },
+    {
+      "mode": "direct",
+      "pay": 5120,
+      "base": {
+        "rt_ack_med_us": 17.408,
+        "cadence_med_us": 260.096
+      },
+      "tagonly": {
+        "rt_ack_med_us": 18.432,
+        "cadence_med_us": 274.432
+      },
+      "delta_tagonly_minus_base": {
+        "rt_ack_med_us": 1.0239999999999974,
+        "rt_ack_p95_us": 0.0,
+        "cadence_med_us": 14.336000000000013,
+        "source_to_copy_end_med_us": 0.0,
+        "copy_end_to_notify_med_us": 0.0,
+        "notify_to_ack1_med_us": 1.0239999999999991,
+        "ack1_to_ack2_med_us": 12.288000000000011
+      }
+    },
+    {
+      "mode": "direct",
+      "pay": 20480,
+      "base": {
+        "rt_ack_med_us": 22.528,
+        "cadence_med_us": 1041.408
+      },
+      "tagonly": {
+        "rt_ack_med_us": 22.528,
+        "cadence_med_us": 1045.504
+      },
+      "delta_tagonly_minus_base": {
+        "rt_ack_med_us": 0.0,
+        "rt_ack_p95_us": 0.0,
+        "cadence_med_us": 4.096000000000004,
+        "source_to_copy_end_med_us": 0.0,
+        "copy_end_to_notify_med_us": 0.0,
+        "notify_to_ack1_med_us": 0.0,
+        "ack1_to_ack2_med_us": 5.1200000000000045
+      }
+    },
+    {
+      "mode": "gtt",
+      "pay": 2640,
+      "base": {
+        "rt_ack_med_us": 39.936,
+        "cadence_med_us": 669.696
+      },
+      "tagonly": {
+        "rt_ack_med_us": 38.912,
+        "cadence_med_us": 668.672
+      },
+      "delta_tagonly_minus_base": {
+        "rt_ack_med_us": -1.024000000000001,
+        "rt_ack_p95_us": 10.240000000000002,
+        "cadence_med_us": -1.024000000000001,
+        "source_to_copy_end_med_us": 0.0,
+        "copy_end_to_notify_med_us": 0.0,
+        "notify_to_ack1_med_us": -1.024000000000001,
+        "ack1_to_ack2_med_us": -1.024000000000001
+      }
+    },
+    {
+      "mode": "gtt",
+      "pay": 5120,
+      "base": {
+        "rt_ack_med_us": 40.96,
+        "cadence_med_us": 1269.76
+      },
+      "tagonly": {
+        "rt_ack_med_us": 40.96,
+        "cadence_med_us": 1288.192
+      },
+      "delta_tagonly_minus_base": {
+        "rt_ack_med_us": 0.0,
+        "rt_ack_p95_us": 1.024000000000001,
+        "cadence_med_us": 18.432000000000016,
+        "source_to_copy_end_med_us": 0.0,
+        "copy_end_to_notify_med_us": 0.0,
+        "notify_to_ack1_med_us": 0.0,
+        "ack1_to_ack2_med_us": 18.432000000000016
+      }
+    },
+    {
+      "mode": "gtt",
+      "pay": 20480,
+      "base": {
+        "rt_ack_med_us": 46.08,
+        "cadence_med_us": 5006.336
+      },
+      "tagonly": {
+        "rt_ack_med_us": 46.08,
+        "cadence_med_us": 4947.968
+      },
+      "delta_tagonly_minus_base": {
+        "rt_ack_med_us": 0.0,
+        "rt_ack_p95_us": -3.0719999999999956,
+        "cadence_med_us": -58.36800000000039,
+        "source_to_copy_end_med_us": 0.0,
+        "copy_end_to_notify_med_us": 0.0,
+        "notify_to_ack1_med_us": 0.0,
+        "ack1_to_ack2_med_us": -60.41600000000017
+      }
+    }
+  ],
+  "linear_fits": {
+    "gtt_base": {
+      "slope_us_per_byte": 0.00034439461883408064,
+      "bytes_per_us": 2903.645833333334,
+      "intercept_us": 39.02679820627803,
+      "GB_s_decimal": 2.903645833333334
+    },
+    "gtt_tagonly": {
+      "slope_us_per_byte": 0.0004017937219730941,
+      "bytes_per_us": 2488.8392857142862,
+      "intercept_us": 37.85126457399103,
+      "GB_s_decimal": 2.488839285714286
+    },
+    "direct_base": {
+      "slope_us_per_byte": 0.0004017937219730941,
+      "bytes_per_us": 2488.8392857142862,
+      "intercept_us": 14.299264573991032,
+      "GB_s_decimal": 2.488839285714286
+    },
+    "direct_tagonly": {
+      "slope_us_per_byte": 0.0004017937219730941,
+      "bytes_per_us": 2488.8392857142862,
+      "intercept_us": 14.299264573991032,
+      "GB_s_decimal": 2.488839285714286
+    }
+  },
+  "decomposition_closure": [
+    {
+      "file": "RESULTATS_P2PBAR_curve_direct_4_wa1_smoke_base_opt_ab_101459.json",
+      "mode": "direct",
+      "variant": "base",
+      "pay": 4,
+      "rt_ack_med_us": 5.12,
+      "decomp_sum_us": 5.12,
+      "rt_closure_delta_us": 0.0,
+      "cadence_med_us": 8.192,
+      "rt_plus_ack2_us": 7.168,
+      "cadence_minus_rt_plus_ack2_us": 1.024
+    },
+    {
+      "file": "RESULTATS_P2PBAR_curve_direct_4_wa1_smoke_tag_opt_ab_101459.json",
+      "mode": "direct",
+      "variant": "tagonly",
+      "pay": 4,
+      "rt_ack_med_us": 5.12,
+      "decomp_sum_us": 5.12,
+      "rt_closure_delta_us": 0.0,
+      "cadence_med_us": 8.192,
+      "rt_plus_ack2_us": 7.168,
+      "cadence_minus_rt_plus_ack2_us": 1.024
+    },
+    {
+      "file": "RESULTATS_P2PBAR_curve_direct_2640_wa1_base_direct_opt_ab_101459.json",
+      "mode": "direct",
+      "variant": "base",
+      "pay": 2640,
+      "rt_ack_med_us": 15.36,
+      "decomp_sum_us": 15.36,
+      "rt_closure_delta_us": 0.0,
+      "cadence_med_us": 147.456,
+      "rt_plus_ack2_us": 146.43200000000002,
+      "cadence_minus_rt_plus_ack2_us": 1.0239999999999725
+    },
+    {
+      "file": "RESULTATS_P2PBAR_curve_direct_2640_wa1_tagonly_direct_opt_ab_101459.json",
+      "mode": "direct",
+      "variant": "tagonly",
+      "pay": 2640,
+      "rt_ack_med_us": 15.36,
+      "decomp_sum_us": 15.36,
+      "rt_closure_delta_us": 0.0,
+      "cadence_med_us": 143.36,
+      "rt_plus_ack2_us": 142.336,
+      "cadence_minus_rt_plus_ack2_us": 1.024000000000001
+    },
+    {
+      "file": "RESULTATS_P2PBAR_curve_gtt_2640_wa0_base_gtt_opt_ab_101459.json",
+      "mode": "gtt",
+      "variant": "base",
+      "pay": 2640,
+      "rt_ack_med_us": 39.936,
+      "decomp_sum_us": 39.936,
+      "rt_closure_delta_us": 0.0,
+      "cadence_med_us": 669.696,
+      "rt_plus_ack2_us": 669.696,
+      "cadence_minus_rt_plus_ack2_us": 0.0
+    },
+    {
+      "file": "RESULTATS_P2PBAR_curve_gtt_2640_wa0_tagonly_gtt_opt_ab_101459.json",
+      "mode": "gtt",
+      "variant": "tagonly",
+      "pay": 2640,
+      "rt_ack_med_us": 38.912,
+      "decomp_sum_us": 38.912,
+      "rt_closure_delta_us": 0.0,
+      "cadence_med_us": 668.672,
+      "rt_plus_ack2_us": 667.648,
+      "cadence_minus_rt_plus_ack2_us": 1.024000000000001
+    },
+    {
+      "file": "RESULTATS_P2PBAR_curve_direct_5120_wa1_base_direct_opt_ab_101459.json",
+      "mode": "direct",
+      "variant": "base",
+      "pay": 5120,
+      "rt_ack_med_us": 17.408,
+      "decomp_sum_us": 17.408,
+      "rt_closure_delta_us": 0.0,
+      "cadence_med_us": 260.096,
+      "rt_plus_ack2_us": 260.096,
+      "cadence_minus_rt_plus_ack2_us": 0.0
+    },
+    {
+      "file": "RESULTATS_P2PBAR_curve_direct_5120_wa1_tagonly_direct_opt_ab_101459.json",
+      "mode": "direct",
+      "variant": "tagonly",
+      "pay": 5120,
+      "rt_ack_med_us": 18.432,
+      "decomp_sum_us": 18.432,
+      "rt_closure_delta_us": 0.0,
+      "cadence_med_us": 274.432,
+      "rt_plus_ack2_us": 273.408,
+      "cadence_minus_rt_plus_ack2_us": 1.024000000000001
+    },
+    {
+      "file": "RESULTATS_P2PBAR_curve_gtt_5120_wa0_base_gtt_opt_ab_101459.json",
+      "mode": "gtt",
+      "variant": "base",
+      "pay": 5120,
+      "rt_ack_med_us": 40.96,
+      "decomp_sum_us": 40.96,
+      "rt_closure_delta_us": 0.0,
+      "cadence_med_us": 1269.76,
+      "rt_plus_ack2_us": 1269.76,
+      "cadence_minus_rt_plus_ack2_us": 0.0
+    },
+    {
+      "file": "RESULTATS_P2PBAR_curve_gtt_5120_wa0_tagonly_gtt_opt_ab_101459.json",
+      "mode": "gtt",
+      "variant": "tagonly",
+      "pay": 5120,
+      "rt_ack_med_us": 40.96,
+      "decomp_sum_us": 40.96,
+      "rt_closure_delta_us": 0.0,
+      "cadence_med_us": 1288.192,
+      "rt_plus_ack2_us": 1288.192,
+      "cadence_minus_rt_plus_ack2_us": 0.0
+    },
+    {
+      "file": "RESULTATS_P2PBAR_curve_direct_20480_wa1_base_direct_opt_ab_101459.json",
+      "mode": "direct",
+      "variant": "base",
+      "pay": 20480,
+      "rt_ack_med_us": 22.528,
+      "decomp_sum_us": 22.528,
+      "rt_closure_delta_us": 0.0,
+      "cadence_med_us": 1041.408,
+      "rt_plus_ack2_us": 1039.36,
+      "cadence_minus_rt_plus_ack2_us": 2.048000000000002
+    },
+    {
+      "file": "RESULTATS_P2PBAR_curve_direct_20480_wa1_tagonly_direct_opt_ab_101459.json",
+      "mode": "direct",
+      "variant": "tagonly",
+      "pay": 20480,
+      "rt_ack_med_us": 22.528,
+      "decomp_sum_us": 22.528,
+      "rt_closure_delta_us": 0.0,
+      "cadence_med_us": 1045.504,
+      "rt_plus_ack2_us": 1044.48,
+      "cadence_minus_rt_plus_ack2_us": 1.0239999999998872
+    },
+    {
+      "file": "RESULTATS_P2PBAR_curve_gtt_20480_wa0_base_gtt_opt_ab_101459.json",
+      "mode": "gtt",
+      "variant": "base",
+      "pay": 20480,
+      "rt_ack_med_us": 46.08,
+      "decomp_sum_us": 45.056,
+      "rt_closure_delta_us": -1.024000000000001,
+      "cadence_med_us": 5006.336,
+      "rt_plus_ack2_us": 5006.336,
+      "cadence_minus_rt_plus_ack2_us": 0.0
+    },
+    {
+      "file": "RESULTATS_P2PBAR_curve_gtt_20480_wa0_tagonly_gtt_opt_ab_101459.json",
+      "mode": "gtt",
+      "variant": "tagonly",
+      "pay": 20480,
+      "rt_ack_med_us": 46.08,
+      "decomp_sum_us": 45.056,
+      "rt_closure_delta_us": -1.024000000000001,
+      "cadence_med_us": 4947.968,
+      "rt_plus_ack2_us": 4945.92,
+      "cadence_minus_rt_plus_ack2_us": 2.0479999999997744
+    }
+  ],
+  "instrumentation_quantum": {
+    "gcd_of_metric_values_ns": 1024,
+    "all_values_multiple_of_1024_ns": true,
+    "non_multiple_count": 0,
+    "note": "GCD calcule sur med/p95/p05/min/max de rt_ack, cadence et les quatre segments."
+  },
+  "theoretical_pcie4_x8": {
+    "useful_bytes_per_us_128b130b": 15753.846153846154,
+    "sizes": {
+      "4": {
+        "serialization_us": 0.00025390625
+      },
+      "2640": {
+        "serialization_us": 0.167578125
+      },
+      "5120": {
+        "serialization_us": 0.325
+      },
+      "20480": {
+        "serialization_us": 1.3
+      }
+    }
+  }
+}
