@@ -1,6 +1,6 @@
 # DirectP2P
 
-DirectP2P is an experimental C++/HIP source package for communication between NVIDIA and AMD GPUs. This repository contains the original DirectP2P userspace implementation, benchmark sources, the separate NVIDIA X51 v5b kernel patch, reproducible CPU checks, sanitized archived results, and technical documentation. It is not a hardware certification or a production deployment guide.
+DirectP2P is an experimental C++/HIP source package for direct P2P communication between NVIDIA RTX 3090 and AMD R9700 GPUs. This repository contains the original DirectP2P userspace implementation, curated benchmark sources for GTT and Direct VRAM/rBAR experiments, the separate NVIDIA X51 v5b kernel patch, reproducible CPU checks, sanitized archived results, and technical documentation. It is not a hardware certification or a production deployment guide.
 
 ## Included components
 
@@ -10,6 +10,12 @@ DirectP2P is an experimental C++/HIP source package for communication between NV
 - `results/`: sanitized JSON evidence files and CPU analyzers. Historical hardware results are labelled separately from newly executed checks.
 - `docs/`: architecture, reproduction, validation, and limitations notes in English.
 - `LICENSE`, `LICENSE-commercial.md`, `CLA-ICLA.md`, `CLA-CCLA.md`, `EXISTING_WORKS_GRANT.md`, `NOTICE.md`, and `THIRD_PARTY_NOTICES.md`.
+
+## Hardware focus: RTX 3090 ↔ R9700
+
+The historical DirectP2P campaign focused on direct communication between an NVIDIA RTX 3090 and an AMD R9700, including GTT and Direct VRAM/rBAR benchmark paths. The public package preserves the parameterized sources and sanitized campaign summaries for those experiments.
+
+These hardware results are archived evidence, not a new GPU run or certification of this public candidate. See `docs/VALIDATION.md` and `VERIFICATION.md` for the exact validation limits.
 
 ## Validation status
 

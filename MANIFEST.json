@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_utc": "2026-12-29T15:09:39.220580+00:00",
+  "generated_utc": "2026-12-29T21:07:49.693645+00:00",
   "file_count": 108,
   "self_excluded": "MANIFEST.json",
   "files": [
@@ -46,8 +46,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "8f76fca5a13c7f6f5a1682b7f9e4c69ebb337311de9c7999d16df49ef52e5992",
-      "bytes": 5347
+      "sha256": "fe060ab2011dae1064947b2d68f1d1c2d7f88a3b0386e4b5a78c35e01a164582",
+      "bytes": 5924
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -191,8 +191,8 @@
     },
     {
       "path": "docs/VALIDATION.md",
-      "sha256": "2e67ddaa7fef542741b4f6a150c5b60677d9ed654ca65f5fae819b35997f0526",
-      "bytes": 2894
+      "sha256": "5da10eeaa919dc96144047497c8a05004b47f9bb9552f3e3a18faa7ae1b53984",
+      "bytes": 3213
     },
     {
       "path": "licenses/GPL-2.0-only.txt",
@@ -541,7 +541,7 @@
     },
     {
       "path": "verification/report.json",
-      "sha256": "d34f66401a39a3b3f52277270c50cf41e7414a393676e8f52c7a0e9a8491ae78",
+      "sha256": "c43bd27bf8f891987669a2e7f7cbf1f3fed7b0ec7e44b4e2360bbce75320eb36",
       "bytes": 1669
     }
   ]

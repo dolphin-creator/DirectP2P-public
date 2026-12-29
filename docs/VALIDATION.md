@@ -9,7 +9,7 @@
 
 ## Historical hardware summary
 
-The archived dp2p-ce report records the following results for its specific hardware/configuration:
+The archived dp2p-ce report records the following results for its specific hardware/configuration. The historical campaign hardware focus is NVIDIA RTX 3090 ↔ AMD R9700 communication, including GTT and Direct VRAM/rBAR paths. Model names identify the campaign hardware only; no deployment PCI BDFs or operational identifiers are included. All hardware results below are archived and were not rerun for this package.
 
 | Experiment | Archived result | Scope/limit |
 |---|---|---|
