@@ -1,7 +1,7 @@
 // test_dp2p_ce_mock.cpp — autotest HORS GPU du module dp2p_ce (backend IoOps mock).
 //
 // Verifie (sans aucun pilote) :
-//  T1 backend reel sans /dev/nvidia*  -> NO_DEVICE propre
+//  T1 backend mock sans device -> NO_DEVICE propre, sans accès réel au GPU
 //  T2 escape 220 absent (sentinelle non ecrasee) -> ESCAPE_ABSENT
 //  T3 garde CAP_SYS_ADMIN (status noyau 0x1B)   -> PRIVILEGE_REQUIS
 //  T4 chemin complet : fenetre mappee, pushbuffer CE byte-conforme, GPPUT avance,
@@ -35,8 +35,9 @@ struct MockIo : dp2p::IoOps {
   std::vector<unsigned int> unmaps;
   int x51Imports = 0, x51Releases = 0;
   std::vector<unsigned int> x51DeviceIds;
+  bool failOpen = false;                     // simule un device absent, sans toucher le système
 
-  int openFd(const char*) override { return nextFd++; }
+  int openFd(const char*) override { return failOpen ? -1 : nextFd++; }
   int closeFd(int) override { return 0; }
   void* mmapFd(int, std::uint64_t len) override {
     void* p = calloc(1, (size_t)len);
@@ -126,13 +127,11 @@ void complete(dp2p::Session& s, int chan, unsigned int seq) {
   *sem = seq;
 }
 
-void t_real_no_device() {
-  printf("T1 backend reel sans nvidia -> NO_DEVICE\n");
+void t_no_device() {
+  printf("T1 backend mock sans device -> NO_DEVICE\n");
+  MockIo m; m.failOpen = true;
   dp2p::Session s;
-  dp2p::InitParams p; p.io = nullptr;   // reel
-  // sur une machine sans GPU, open KO ; si un GPU existe, on saute le test
-  FILE* probe = fopen("/dev/nvidiactl", "r");
-  if (probe) { fclose(probe); printf("  (machine avec /dev/nvidiactl : T1 saute)\n"); return; }
+  dp2p::InitParams p; p.io = &m;   // mock : aucun device réel n'est ouvert
   dp2p::Status st = s.init(p);
   CHECK(st == dp2p::Status::NO_DEVICE, "NO_DEVICE attendu");
 }
@@ -291,7 +290,7 @@ void t_timeout() {
 }  // namespace
 
 int main() {
-  t_real_no_device();
+  t_no_device();
   t_escape_absent();
   t_privilege();
   t_full_path();

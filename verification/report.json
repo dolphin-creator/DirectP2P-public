@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generated_utc": "2026-12-29T21:07:49.693645+00:00",
-  "payload_files_before_report": 107,
+  "generated_utc": "2026-12-30T03:25:10.649958+00:00",
+  "payload_files_before_report": 118,
   "privacy_scan": {
     "status": "PASS",
     "findings": [],
@@ -42,11 +42,12 @@
     "analyzer_test": "PASS",
     "cpp_syntax": "PASS",
     "benchmark_python_syntax": "PASS",
-    "gpu_build_or_run": "NOT_RUN"
+    "gpu_build_or_run": "SEE_VERIFICATION.md_AND_RELEASE_NOTES"
   },
   "notes": [
     "CPU logs are normalized and contain no absolute build paths.",
-    "Historical GPU results remain validated_historical_not_rerun.",
+    "Historical GPU results remain validated_historical_not_rerun; functional GTT smoke/ping-pong evidence is separate.",
+    "rights_scope is a classification index; LICENSE, NOTICE.md, and THIRD_PARTY_NOTICES.md remain controlling.",
     "Radiance, Hermes, and root terms in documentation are exclusion or limitation statements only.",
     "The four 0000:00:00.0 values are null PCI BDF placeholders in CPU mock tests, not deployment identifiers."
   ]

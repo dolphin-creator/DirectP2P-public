@@ -31,4 +31,4 @@ These values are summary evidence, not new measurements. They must not be compar
 
 ## Not validated in this package
 
-No GPU benchmark, GPU build, live link restoration check, privileged escape run, direct-VRAM validation, push-push validation, multi-channel validation, or Radiance integration validation was performed. The presence of functional source or an example interface is not a validation claim.
+No GPU benchmark or runtime P2P validation, live link restoration check, privileged escape run, direct-VRAM validation, push-push validation, multi-channel validation, or Radiance integration validation was performed. A clean build of commit `e1df971` passed on an authorized target; the final commit still requires a clean rebuild. The presence of functional source or an example interface is not a runtime validation claim.

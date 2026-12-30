@@ -33,9 +33,9 @@ export DP2P_TINYGRAD_PATH='<optional-tinygrad-checkout>'
 
 Direct VRAM/rBAR and escape-based modes require an authorized target, appropriate privileges, and the applicable X51 patch where required. They do not fall back to GTT or host memory. No root helper script is included or required by the CPU checks.
 
-## GPU targets (not verified here)
+## GPU build and runtime targets
 
-`make gpu` is an explicit build target for the existing C++/HIP programs. It requires the target's CUDA/HIP toolchain and headers. It was not executed during this packaging pass. HIP headers are unavailable in this environment, so no HIP build is claimed. The separate NVIDIA patch and its reference procedures are documented in `nvidia/README.md`.
+`make gpu` is an explicit build target for the existing C++/HIP programs. It requires the target's CUDA/HIP toolchain and headers. A clean build was verified on an authorized target for commit `e1df971`; the final commit requires a clean rebuild. Runtime P2P remains unvalidated until it is actually executed and recorded. The separate NVIDIA patch and its reference procedures are documented in `nvidia/README.md`.
 
 The end-to-end binary supports options including `--rounds`, `--bulk-mib`, `--coexist`, `--smoke`, `--iso`, `--pp`, and `--keep`. The default `importMode=1` is the GTT path. The high-level `Link` façade rejects `importMode=0`; use the dedicated benchmark sources for an authorized Direct VRAM/rBAR experiment.
 

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 960 600" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="dp2p-architecture-title dp2p-architecture-desc" id="dp2p-architecture-dark-root">
+        <title id="dp2p-architecture-title">DirectP2P GTT import path</title>
+        <desc id="dp2p-architecture-desc">An AMD R9700 GEM allocation is exported through PRIME into a DirectP2P GTT window and imported by an NVIDIA RTX 3090 copy engine or HIP partner.</desc>
+        <defs>
+      <style>#dp2p-architecture-dark-root { --paper:#0d1117; --ink:#e6edf3; --muted:#8b949e; --accent:#f08a59; }
+      #dp2p-architecture-dark-root { font-family: 'Geist',system-ui,sans-serif; color: var(--ink); }
+      #dp2p-architecture-dark-root .diagram-container { width:100%; overflow-x:auto; }
+      #dp2p-architecture-dark-root .diagram-container { overflow-x:visible; }</style>
+          <marker id="dp2p-architecture-dark-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#8b949e"/></marker>
+          <marker id="dp2p-architecture-dark-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#f08a59"/></marker>
+          <marker id="dp2p-architecture-dark-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#739fdf"/></marker>
+        </defs>
+        <rect width="100%" height="100%" fill="#0d1117"/>
+        <line x1="240" y1="268" x2="380" y2="268" stroke="#8b949e" stroke-width="1.2" marker-end="url(#dp2p-architecture-dark-arrow)"/>
+        <line x1="580" y1="268" x2="720" y2="268" stroke="#8b949e" stroke-width="1.2" marker-end="url(#dp2p-architecture-dark-arrow)"/>
+        <rect x="250" y="246" width="120" height="12" rx="2" fill="#0d1117"/>
+        <text x="310" y="255" fill="#9198a1" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle" letter-spacing="0.06em">PRIME EXPORT</text>
+        <rect x="590" y="246" width="120" height="12" rx="2" fill="#0d1117"/>
+        <text x="650" y="255" fill="#9198a1" font-size="8" font-family="'Geist Mono',monospace" text-anchor="middle" letter-spacing="0.06em">DMA-BUF IMPORT</text>
+        <rect x="40" y="220" width="200" height="96" rx="6" fill="#0d1117"/>
+        <rect x="40" y="220" width="200" height="96" rx="6" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+        <rect x="48" y="226" width="28" height="12" rx="2" fill="none" stroke="#e6edf3" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="62" y="235" fill="#8b949e" font-size="7" font-family="'Geist Mono',monospace" text-anchor="middle">GPU</text>
+        <text x="140" y="258" fill="#e6edf3" font-size="12" font-weight="600" font-family="'Geist',sans-serif" text-anchor="middle">AMD R9700</text>
+        <text x="140" y="280" fill="#8b949e" font-size="9" font-family="'Geist Mono',monospace" text-anchor="middle">GEM in GTT</text>
+        <rect x="380" y="220" width="200" height="96" rx="6" fill="#0d1117"/>
+        <rect x="380" y="220" width="200" height="96" rx="6" fill="#f08a59" stroke="#f08a59" stroke-width="1" fill-opacity="0.10"/>
+        <rect x="388" y="226" width="28" height="12" rx="2" fill="none" stroke="#f08a59" stroke-width="0.8" stroke-opacity="0.50"/>
+        <text x="402" y="235" fill="#f08a59" font-size="7" font-family="'Geist Mono',monospace" text-anchor="middle">GTT</text>
+        <text x="480" y="258" fill="#e6edf3" font-size="12" font-weight="600" font-family="'Geist',sans-serif" text-anchor="middle">DirectP2P</text>
+        <text x="480" y="280" fill="#8b949e" font-size="9" font-family="'Geist Mono',monospace" text-anchor="middle">importMode=1</text>
+        <rect x="720" y="220" width="200" height="96" rx="6" fill="#0d1117"/>
+        <rect x="720" y="220" width="200" height="96" rx="6" fill="#161b22" stroke="#e6edf3" stroke-width="1"/>
+        <rect x="728" y="226" width="28" height="12" rx="2" fill="none" stroke="#e6edf3" stroke-width="0.8" stroke-opacity="0.40"/>
+        <text x="742" y="235" fill="#8b949e" font-size="7" font-family="'Geist Mono',monospace" text-anchor="middle">GPU</text>
+        <text x="820" y="258" fill="#e6edf3" font-size="12" font-weight="600" font-family="'Geist',sans-serif" text-anchor="middle">NVIDIA RTX 3090</text>
+        <text x="820" y="280" fill="#8b949e" font-size="9" font-family="'Geist Mono',monospace" text-anchor="middle">CE / HIP partner</text>
+        <text x="40" y="400" fill="#e6edf3" font-size="14" font-style="italic" font-family="'Instrument Serif',serif">GTT still uses host staging for signaling; record the actual memory path.</text>
+        <text x="40" y="432" fill="#8b949e" font-size="8" font-family="'Geist Mono',monospace" letter-spacing="0.08em">DIRECT VRAM/RBAR IS A SEPARATE BENCHMARK PATH</text>
+        <line x1="40" y1="520" x2="920" y2="520" stroke="#e6edf3" stroke-width="0.8" stroke-opacity="0.10"/>
+        <text x="40" y="544" fill="#8b949e" font-size="8" font-family="'Geist Mono',monospace" letter-spacing="0.08em">INCLUDED: GTT IMPORT PATH · HISTORICAL FOCUS: RTX 3090 ↔ R9700</text>
+      </svg>

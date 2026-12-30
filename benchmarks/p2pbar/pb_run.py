@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # pb_run.py — kit P2PBAR : bench comparatif GTT vs DirectP2P-BAR, geometrie D1a.
-# Fork de prototypes/d1a/d1a_run.py (harness GTT exact) + import direct fork de
-# prototypes/r22e/r22e_run.py (escape220). Fenetre 512 KiB, layout D1a IDENTIQUE
+# Adapted from Jonathan Boisson's internal DirectP2P GTT harness and direct-path experiments.
+# Private source paths and deployment identifiers are intentionally excluded.
 # dans les deux modes : CNTOUT=0x0 DONEW=0x8 PART=0x10000 PSTRIDE=0x11000
 # ARMW=0x60000 TAGL=0x60008 CNTIN=0x60080 ACKW=0x600C0 RELAY=0x60100 (nouveau,
 # forensique D1B) SRCF=0x70200 ; payload PARTSZ=32768 a PART.
