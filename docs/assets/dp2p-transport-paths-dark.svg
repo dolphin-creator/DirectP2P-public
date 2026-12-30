@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-labelledby="dp2p-paths-dark-title dp2p-paths-dark-desc" id="dp2p-paths-dark-root">
+  <title id="dp2p-paths-dark-title">DirectP2P transport paths</title>
+  <desc id="dp2p-paths-dark-desc">Two distinct paths between an AMD R9700 and an NVIDIA RTX 3090: a GTT window imported through PRIME for the no-root facade, and a separate direct VRAM or resizable BAR benchmark path. Arrows indicate transfers and control exchanges in both directions.</desc>
+  <defs>
+    <style>
+      #dp2p-paths-dark-root { font-family: Arial, Helvetica, sans-serif; }
+      #dp2p-paths-dark-root .mono { font-family: 'Courier New', monospace; }
+    </style>
+    <marker id="dp2p-paths-dark-arrow" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto">
+      <polygon points="0 0, 9 3.5, 0 7" fill="#8b949e"/>
+    </marker>
+    <marker id="dp2p-paths-dark-arrow-start" markerWidth="9" markerHeight="7" refX="1" refY="3.5" orient="auto-start-reverse">
+      <polygon points="9 0, 0 3.5, 9 7" fill="#8b949e"/>
+    </marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#0d1117"/>
+  <text x="40" y="48" fill="#e6edf3" font-size="22" font-weight="700">DirectP2P transport paths</text>
+  <text x="40" y="76" fill="#8b949e" font-size="12">One library, two explicitly different memory paths.</text>
+
+  <text x="40" y="118" fill="#8b949e" font-size="11" font-weight="700" letter-spacing="1">GTT / HOST-RESIDENT WINDOW</text>
+  <rect x="40" y="140" width="220" height="92" rx="7" fill="#161b22" stroke="#e6edf3" stroke-width="1.2"/>
+  <text x="150" y="174" fill="#e6edf3" font-size="16" font-weight="700" text-anchor="middle">AMD R9700</text>
+  <text x="150" y="199" fill="#8b949e" font-size="12" text-anchor="middle" class="mono">GEM in GTT</text>
+  <rect x="360" y="140" width="240" height="92" rx="7" fill="#f08a59" fill-opacity="0.10" stroke="#f08a59" stroke-width="1.2"/>
+  <text x="480" y="174" fill="#e6edf3" font-size="16" font-weight="700" text-anchor="middle">DirectP2P</text>
+  <text x="480" y="199" fill="#8b949e" font-size="12" text-anchor="middle" class="mono">PRIME + importMode=1</text>
+  <rect x="700" y="140" width="220" height="92" rx="7" fill="#161b22" stroke="#e6edf3" stroke-width="1.2"/>
+  <text x="810" y="174" fill="#e6edf3" font-size="16" font-weight="700" text-anchor="middle">NVIDIA RTX 3090</text>
+  <text x="810" y="199" fill="#8b949e" font-size="12" text-anchor="middle" class="mono">CE / HIP partner</text>
+  <line x1="260" y1="186" x2="360" y2="186" stroke="#8b949e" stroke-width="1.5" marker-start="url(#dp2p-paths-dark-arrow-start)" marker-end="url(#dp2p-paths-dark-arrow)"/>
+  <line x1="600" y1="186" x2="700" y2="186" stroke="#8b949e" stroke-width="1.5" marker-start="url(#dp2p-paths-dark-arrow-start)" marker-end="url(#dp2p-paths-dark-arrow)"/>
+  <text x="310" y="169" fill="#8b949e" font-size="10" text-anchor="middle" class="mono">export</text>
+  <text x="650" y="169" fill="#8b949e" font-size="10" text-anchor="middle" class="mono">import</text>
+
+  <text x="40" y="282" fill="#8b949e" font-size="11" font-weight="700" letter-spacing="1">DIRECT VRAM / rBAR — SEPARATE AUTHORIZED PATH</text>
+  <rect x="40" y="304" width="220" height="92" rx="7" fill="#161b22" stroke="#e6edf3" stroke-width="1.2"/>
+  <text x="150" y="338" fill="#e6edf3" font-size="16" font-weight="700" text-anchor="middle">AMD R9700</text>
+  <text x="150" y="363" fill="#8b949e" font-size="12" text-anchor="middle" class="mono">VRAM in rBAR</text>
+  <rect x="360" y="304" width="240" height="92" rx="7" fill="#739fdf" fill-opacity="0.10" stroke="#739fdf" stroke-width="1.2"/>
+  <text x="480" y="338" fill="#e6edf3" font-size="16" font-weight="700" text-anchor="middle">DirectP2P</text>
+  <text x="480" y="363" fill="#8b949e" font-size="12" text-anchor="middle" class="mono">dedicated benchmark</text>
+  <rect x="700" y="304" width="220" height="92" rx="7" fill="#161b22" stroke="#e6edf3" stroke-width="1.2"/>
+  <text x="810" y="338" fill="#e6edf3" font-size="16" font-weight="700" text-anchor="middle">NVIDIA RTX 3090</text>
+  <text x="810" y="363" fill="#8b949e" font-size="12" text-anchor="middle" class="mono">BAR1 / VRAM</text>
+  <line x1="260" y1="350" x2="360" y2="350" stroke="#739fdf" stroke-width="1.5" marker-start="url(#dp2p-paths-dark-arrow-start)" marker-end="url(#dp2p-paths-dark-arrow)"/>
+  <line x1="600" y1="350" x2="700" y2="350" stroke="#739fdf" stroke-width="1.5" marker-start="url(#dp2p-paths-dark-arrow-start)" marker-end="url(#dp2p-paths-dark-arrow)"/>
+  <text x="310" y="333" fill="#739fdf" font-size="10" text-anchor="middle" class="mono">rBAR</text>
+  <text x="650" y="333" fill="#739fdf" font-size="10" text-anchor="middle" class="mono">BAR import</text>
+
+  <text x="40" y="452" fill="#e6edf3" font-size="14" font-weight="700">SM→CU and CU→SM are measured separately.</text>
+  <text x="40" y="482" fill="#8b949e" font-size="12">GTT import success does not prove direct VRAM placement.</text>
+  <text x="40" y="508" fill="#8b949e" font-size="12">Direct mode requires an authorized target and the applicable privileges or patch.</text>
+  <line x1="40" y1="540" x2="920" y2="540" stroke="#e6edf3" stroke-opacity="0.15"/>
+  <text x="40" y="565" fill="#8b949e" font-size="10" letter-spacing="0.6" class="mono">ARCHIVED HARDWARE RESULTS · NOT A NEW GPU VALIDATION</text>
+</svg>

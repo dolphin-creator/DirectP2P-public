@@ -13,4 +13,4 @@ This directory contains 25 sanitized JSON files copied from existing validated/i
 
 Sanitization removes device virtual/DMA addresses, absolute paths, timestamps, operational after-state fields, and credential-like keys. Final file hashes are in `manifest.json`; the manifest records source provenance separately from the sanitized output hash.
 
-Reproduce CPU analysis with the commands in `docs/REPRODUCTION.md`. Do not interpret a summary-only campaign as independently recomputed per-turn latency evidence.
+Reproduce CPU analysis with the commands in `docs/REPRODUCTION.md`. Do not interpret a summary-only campaign as independently recomputed per-turn latency evidence. The [performance evidence guide](../docs/PERFORMANCE.md) collects the README's hardware numbers and their source perimeters.

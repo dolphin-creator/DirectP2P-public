@@ -18,7 +18,7 @@ The public candidate includes idempotent `Link`/`Session` cleanup, early-return 
 
 ## Evidence limitations
 
-Only the clock64 campaign contains raw per-turn samples suitable for independent latency reconstruction. Other archived campaigns are preserved as sanitized summaries and are marked indicative where appropriate. Historical benchmark summaries in `benchmarks/` are not new GPU runs. No current GPU state was inspected.
+Only the clock64 campaign contains raw per-turn samples suitable for independent latency reconstruction. Other archived campaigns, including the matched P2PBAR curve, are preserved as sanitized summaries and are marked indicative where appropriate. Historical benchmark summaries in `benchmarks/` are not new GPU runs. No current GPU state was inspected. The [performance evidence guide](PERFORMANCE.md) records the measurement perimeters for the README figures.
 
 ## Exclusions
 

@@ -5,6 +5,7 @@ Public sources: `x51z_pp.py`, `pingpong_amd_z.cpp`, `pp_cu2cu.cpp`, and `pp_sm2s
 Historical sealed summary, not rerun:
 
 - Cross-vendor push-push RTT: `2.42 µs` (five runs, `N=10000`, `10000/10000` integrity checks, zero errors).
+- The archived protocol uses W_A in GTT and W_B in NVIDIA framebuffer memory with local polling; it is not a pure VRAM↔VRAM measurement.
 - Pull-path comparison: `5.12 µs`.
 - A separate direct `2.649 µs` figure is not represented as sealed or rerun.
 

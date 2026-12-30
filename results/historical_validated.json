@@ -35,6 +35,42 @@
       "archived_result": "VERDICT=E2E_OK_0_ERREUR",
       "source_reference": "sanitized archived DirectP2P experimental report (original private)",
       "scope": "the archived 1000-round coexistence reconfirmation was not completed"
+    },
+    {
+      "experiment": "X51X3 direct SM to AMD VRAM rBAR",
+      "archived_result": "13.00-13.02 GB/s; 8 MiB; 645 us internal; three CHECK_OK runs; u32/v4 and wb/wt variants",
+      "source_reference": "archived X51X3 root-sealed report and Z1 analysis (2026-12-08)",
+      "scope": "RTX 3090 to R9700 direct rBAR; historical hardware and driver stack; not rerun"
+    },
+    {
+      "experiment": "Y2 AMD SM/CU to NVIDIA BAR1/VRAM",
+      "archived_result": "14.15 GB/s median (13.97-14.21); 16 MiB x240; bad=0; link 16.0 GT/s x8",
+      "source_reference": "archived Y2 report (2026-12-08); X54 corroborates 14.17 GB/s",
+      "scope": "direct posted-write direction; historical hardware and link state; not rerun"
+    },
+    {
+      "experiment": "X51Z cross-vendor push-push control word",
+      "archived_result": "2.42 us FIE mean RTT; five runs of 10000; 10000/10000 integrity checks; zero errors",
+      "source_reference": "benchmarks/x51z/README.md and archived X51Z report (2026-12-08)",
+      "scope": "W_A in GTT and W_B in NVIDIA framebuffer memory; not a pure direct-VRAM RTT"
+    },
+    {
+      "experiment": "R22e v3 direct VRAM SEQ and push",
+      "archived_result": "SEQ door 2.048 us median (minimum 1.024); 8000 B push 4.096 us median; 1400+1400 tours with zero timeouts",
+      "source_reference": "benchmarks/r22e/README.md and archived R22e v3 report (2026-12-10)",
+      "scope": "direct VRAM on one NVIDIA clock; push and door have different metric perimeters"
+    },
+    {
+      "experiment": "P2PQUEEN run-B bidirectional add-fused",
+      "archived_result": "8000 B cadence 6.77 us for FB-3090 tagged-last-line hybrid; GTT add-fused 12.36 us; one-way visible 2.95 us",
+      "source_reference": "archived P2PQUEEN run-B report (2026-12-11)",
+      "scope": "hybrid FB/tagged path; invalid run-A excluded; not pure VRAM to VRAM"
+    },
+    {
+      "experiment": "P2PBAR matched GTT/direct curve 092721/092758",
+      "archived_result": "rt_ack median at 2640/5120/20480 B: GTT 38.912/40.960/46.080 us; direct 15.360/17.408/22.528 us; N=64, viol=0, badp=0",
+      "source_reference": "results/curve_092721_092758/ANALYSIS.json and six sanitized JSON files",
+      "scope": "NVIDIA to AMD; source-ready to ACK1 on NVIDIA clock; sanitized summaries; not rerun"
     }
   ]
 }

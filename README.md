@@ -1,124 +1,96 @@
 # DirectP2P
 
-DirectP2P is an experimental C++/HIP source package for direct peer-to-peer communication between NVIDIA RTX 3090 and AMD R9700 GPUs. It contains the DirectP2P userspace implementation, curated GTT and Direct VRAM/rBAR benchmark sources, a separate NVIDIA X51 v5b source patch, reproducible CPU checks, sanitized archived results, and technical documentation. It is a research and evaluation package, not a production deployment guide or a hardware certification.
+DirectP2P is a source-available C++/HIP library for push-oriented communication between NVIDIA and AMD GPUs. It provides a no-root GTT import facade and separate direct VRAM/rBAR benchmark paths, with archived RTX 3090 ↔ R9700 measurements.
 
-## What problem it solves
+> **Evidence status:** the hardware numbers below are archived measurements, not a new GPU validation. Each result keeps its harness, direction, memory placement, and measurement boundary. See [Performance evidence](docs/PERFORMANCE.md) for the full source register.
 
-A conventional host-staged path copies a payload into system memory, transfers it, and copies it back. DirectP2P can instead import a peer allocation and address a GPU/GTT window through DMA-buf, using copy-engine copies or a HIP partner.
+## Measured GPU-to-GPU results
 
-This is not a blanket “no host memory” claim. The included GTT façade allocates an AMD GEM allocation in the GTT domain, exports it with PRIME, and imports it with `importMode=1`. It also allocates system-memory staging buffers for protocol signaling, and the bulk example copies between NVIDIA system memory and the imported window. Record the actual memory path for every integration.
+| Path / metric | Archived result | Measurement conditions |
+|---|---:|---|
+| **SM→CU — direct AMD VRAM/rBAR** | **13.00–13.02 GB/s** | NVIDIA SM posted writes; 8 MiB, 645 µs internal duration, three `CHECK_OK` runs ([X51X3/Z1](docs/PERFORMANCE.md)) |
+| **CU→SM — direct NVIDIA BAR1/VRAM** | **14.15 GB/s median** | AMD SM/CU posted writes; 16 MiB × 240, `bad=0`, link 16.0 GT/s ×8 ([Y2](docs/PERFORMANCE.md)) |
+| **Push-push control exchange** | **2.42 µs RTT** | 8-byte word, five runs × 10,000, 10,000/10,000 integrity checks, zero errors ([X51Z](benchmarks/x51z/README.md)) |
+| **Direct VRAM SEQ door** | **2.048 µs median** | NVIDIA→AMD direct path, 8,000-byte push, 1,400 + 1,400 tours with zero timeouts ([R22e](benchmarks/r22e/README.md)) |
 
-The high-level `Link` façade rejects `importMode=0`; Direct VRAM/rBAR experiments use separate benchmark sources. There is no silent fallback from direct mode to GTT or host memory. No matched DirectP2P-versus-system-RAM comparison is included, so this repository does not claim a performance advantage over host staging.
+The two bandwidth rows are directional posted-write measurements. They are not a claim that every path has the same latency or that remote reads are equally fast.
 
-## Hardware and memory paths
+### GTT vs direct VRAM — matched P2PBAR curve
 
-| Path | Included interface | Evidence status |
-|---|---|---|
-| GTT | `Link` or `Session` with `importMode=1`; AMD GEM in GTT, PRIME export, NVIDIA import | CPU mock and lifecycle tests; functional GTT smoke and 20-round ping-pong passed on `e1df971`; release commit checked before publication |
-| Direct VRAM/rBAR | dedicated benchmark sources and the separate X51 source patch | archived historical evidence; an authorized target and applicable privileges/patch are required |
-| Other GPUs or Intel | no compatibility claim | not claimed |
+The strongest like-for-like archived comparison is the 2026-12-29 P2PBAR pair `092721` (GTT) and `092758` (Direct WA1). Both use `mixed`, `N=64`, `n_eval=64`, `viol=0`, and `badp_total=0`. The metric is `rt_ack`: NVIDIA source VRAM ready → ACK1, on the NVIDIA clock.
 
-The historical hardware focus is NVIDIA RTX 3090 ↔ AMD R9700 communication. The NVIDIA patch is separate from the DirectP2P core; its presence does not mean that it was compiled, installed, loaded, or rolled back during packaging.
+| Payload | GTT `rt_ack` | Direct VRAM/rBAR `rt_ack` | Direct reduction |
+|---:|---:|---:|---:|
+| 2,640 B | 38.912 µs | **15.360 µs** | 23.552 µs |
+| 5,120 B | 40.960 µs | **17.408 µs** | 23.552 µs |
+| 20,480 B | 46.080 µs | **22.528 µs** | 23.552 µs |
 
-### Diagrams and evidence scope
+The direct JSON records `wa_is_gtt=false` and W_A/W_D placement `VRAM_rBAR`. The six sanitized JSON files, derived analysis, and analyzer are in [`results/curve_092721_092758/`](results/curve_092721_092758/). `rt_ack` is a protocol latency, not a pure PCIe bandwidth measurement; do not mix it with the control-RTT or bulk-throughput rows above.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dp2p-architecture-dark.svg">
-  <img src="docs/assets/dp2p-architecture.svg" alt="DirectP2P GTT import path from AMD R9700 through PRIME and the DirectP2P GTT window to NVIDIA RTX 3090" width="960">
-</picture>
+For a bidirectional add-fused workload, archived P2PQUEEN run-B also measured **6.77 µs** for the FB tagged-last-line hybrid variant versus **12.36 µs** for GTT at 8,000 bytes. This is a hybrid path, not pure VRAM↔VRAM; see [the performance guide](docs/PERFORMANCE.md).
 
-The architecture diagram shows the GTT import path only. It does not show or validate Direct VRAM/rBAR.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dp2p-bulk-throughput-dark.svg">
-  <img src="docs/assets/dp2p-bulk-throughput.svg" alt="Archived standalone 32 MiB bulk throughput in both directions" width="960">
-</picture>
+## Architecture
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dp2p-pingpong-rtt-dark.svg">
-  <img src="docs/assets/dp2p-pingpong-rtt.svg" alt="Archived ping-pong round-trip latency range with and without keeper" width="960">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dp2p-transport-paths-dark.svg">
+  <img src="docs/assets/dp2p-transport-paths.svg" alt="DirectP2P GTT and direct VRAM/rBAR transport paths" width="960">
 </picture>
 
-These SVG charts are documentation, not new measurements. Historical Direct VRAM/rBAR evidence and current functional GTT validation are separate evidence classes. No result obtained at 2.5 GT/s is presented as maximum performance.
+- **GTT façade:** an AMD GEM allocation in GTT is exported with PRIME and imported by the NVIDIA session with `importMode=1`. The high-level `dp2p::Link` façade is intentionally GTT-only.
+- **Direct VRAM/rBAR:** dedicated benchmark paths use direct VRAM/rBAR or BAR apertures. They require an authorized target and the applicable privileges or patch; there is no silent GTT or host-memory fallback.
+- **Push-oriented protocol:** the initiating side writes payload, doorbells, and acknowledgements; the peer observes its local memory rather than polling a remote location in the hot path.
 
-## Archived hardware evidence
+See [Architecture](docs/ARCHITECTURE.md) for the C2 window layout, device identity rules, and component map.
 
-The following values come from `results/historical_validated.json` and `docs/VALIDATION.md`. They are labelled `validated_historical_not_rerun`: they are historical measurements, not new measurements of this public candidate.
+## Use the included example
 
-| Archived experiment | Archived value | Scope |
-|---|---|---|
-| C++ NVIDIA ↔ HIP AMD ping-pong, 200 rounds | RTT median 17.3–18.6 µs with keeper; about 31 µs without | Round-trip latency for a specific historical harness and driver stack, not one-way latency |
-| CE integrity, 256 KiB through 32 MiB | `bad=0/8388608` at each tested size | Historical integrity report, not a current integrity certification |
-| Standalone 32 MiB bulk (`33554432` bytes) | `vw_gbps=11.26`; `ws_gbps=6.91`; `bad=0` | Directional rates for a specific historical link and configuration |
-| Bulk + ping-pong coexistence, 200 rounds | `VERDICT E2E=OK_0_ERREUR` | The archived 1000-round coexistence reconfirmation was not completed |
-| GTT 64 MiB import | `INIT_OK`, `importMode=1` | Historical import report only |
-
-In the bundled end-to-end harness, `vw` means system memory → imported window and `ws` means imported window → system memory (`src/dp2p_test_e2e.cpp`). These rates must not be compared as like-for-like with other harnesses, link widths, payload conventions, or memory placements. See `metrics_inventory.md` for the source of every value.
-
-## Build and test
-
-### CPU-only checks
-
-From the repository root:
+The repository includes `src/dp2p_test_e2e.cpp`, a C++ NVIDIA ↔ HIP AMD end-to-end example. On an authorized target with the CUDA/HIP toolchains, build the explicit GPU target:
 
 ```sh
-make test BUILD_DIR=build
-python3 results/clock_ab_112748/test_analyze_clock_ab.py
-python3 results/clock_ab_112748/analyze_clock_ab.py \
-  results/clock_ab_112748 build/CLOCK_AB_ANALYSIS.json
-python3 results/opt_ab_101459/analyze_opt_ab.py
-python3 results/curve_092721_092758/analyze_baseline.py \
-  results/curve_092721_092758
+make gpu
 ```
 
-These commands build and run the CPU mock, link/session lifecycle tests, and keeper lifecycle tests with a fake CUDA runtime. The analyzer commands test and reanalyze archived JSON evidence. They do not access a GPU device or launch a GPU benchmark. See `VERIFICATION.md` for the packaging evidence and warnings.
-
-### GPU build and smoke path
-
-`make gpu` builds the existing C++/HIP programs when the target CUDA/HIP toolchains and headers are available. A successful build is not a runtime P2P validation; see `VERIFICATION.md` for the current status.
+The existing example interface supports bulk copies, ping-pong, coexistence, and push-push. A target-side invocation template is:
 
 ```sh
-make gpu BUILD_DIR=build
+cd build
+DP2P_AMD_BDF='<amd-pci-bdf>' \
+DP2P_AMD_RENDER_PATH='<amd-render-node>' \
+DP2P_AMD_RENDER_MINOR='<amd-render-minor>' \
+DP2P_NV_BDF='<nvidia-pci-bdf>' \
+./dp2p_e2e --rounds=200 --bulk-mib=32 --coexist --keep=1 \
+  --partner=./dp2p_partner
 ```
 
-On an authorized target, supply the deployment identifiers explicitly and run the bulk integrity smoke path:
+This is an example of the existing CLI, not a GPU run performed during packaging. The default path is GTT. For a direct VRAM/rBAR experiment, use the dedicated sources under [`benchmarks/`](benchmarks/README.md), not `importMode=0` in the high-level `Link` façade.
 
-```sh
-export DP2P_AMD_RENDER_PATH='<AMD_RENDER_NODE>'
-export DP2P_AMD_BDF='<AMD_PCI_BDF>'
-export DP2P_NV_BDF='<NVIDIA_PCI_BDF>'
-./build/dp2p_e2e --smoke --bulk-mib=32 --keep=0
-```
+Useful existing flags:
 
-`Link` requires the AMD render path and BDF; `DP2P_NV_BDF` is used for link observation. On commit `e1df971`, this smoke path passed with `bad=0`; the release commit is rebuilt and checked before publication. This smoke path is not a ping-pong test or an inference-engine test, and it does not validate Direct VRAM/rBAR.
+- `--rounds=N`: NVIDIA↔AMD ping-pong rounds and RTT statistics.
+- `--bulk-mib=N`: bulk CE copy and byte-for-byte integrity check.
+- `--coexist`: run bulk traffic alongside ping-pong on separate channels when available.
+- `--pp`: front-end push-push mode with the HIP/KFD partner; requires the corresponding partner setup.
 
-## Integrating with inference engines
+## Integrate with inference and multi-GPU applications
 
-See `INFERENCE_INTEGRATION.md` for the actual C++ interfaces, memory-path constraints, adapter responsibilities, and validation checklist. The repository contains no inference-engine plugin and no engine-specific integration has been validated.
+DirectP2P transports buffers and synchronization; it does **not** include an inference-engine plugin. An engine adapter can use:
 
-## Limitations and non-claims
+- `dp2p::Link` for the high-level GTT façade: `init`, `allocBuf`, `bulkCe`, `bulkSubmit`, `ceWait`, `send`, `wait`, and `close`.
+- `dp2p::Session` for the lower-level NVIDIA-initiated path: `init`, `importWindow`, `allocBuf`, `copyAsync`, `wait`, `waitAll`, and `close`.
 
-- CPU checks do not validate GPU build/run, Direct VRAM/rBAR, privileged escape, push-push, multi-channel/coexistence, long-run stability, real multi-GPU selection, real keeper, or inference-engine/Radiance integration. Functional GTT smoke and ping-pong evidence on `e1df971` is separate and does not certify those paths.
-- The high-level `Link` façade rejects direct mode instead of silently substituting GTT or host memory.
-- Archived summaries have different evidence quality. Only the clock campaign contains raw per-turn samples suitable for independent latency reconstruction; other archived campaigns are summaries unless their source says otherwise.
-- The NVIDIA X51 v5b patch has its own provenance and notices. Compilation, installation, module loading, restoration, and functional P2P verification were not performed during packaging. No proprietary NVIDIA binary, `libcuda`, or compiled kernel module is included.
-- No Intel compatibility, stock-driver generalization, or inference-performance claim is made.
+The engine remains responsible for allocator integration, device virtual addresses, stream ordering, and result integrity. See [Inference integration](INFERENCE_INTEGRATION.md) for the adapter boundary and configuration rules.
 
-## Licenses and redistribution
+## Contribute
 
-The DirectP2P Community License and the separate Commercial License apply only to the DirectP2P-authored material identified in `NOTICE.md` and `MANIFEST.json`, to the extent the rights holder controls the necessary rights. Third-party components retain their own licenses and notices. No DirectP2P license relicenses NVIDIA, Linux UAPI, AMD/ROCm, or other third-party material.
+Contributions are welcome, especially Intel compatibility, additional GPU topologies, reproducible benchmark harnesses, and inference-engine adapters. Open an issue with the hardware, driver, memory placement, and measurement harness; do not claim compatibility without a real target run.
 
-`MANIFEST.json` classifies each file with `rights_scope.category`: `directp2p_core`, `directp2p_documentation`, `public_benchmark`, `independent_adapter`, `third_party`, `separate_nvidia_patch`, or `excluded_from_directp2p_license`. Mixed files also list `third_party_components` and a `notice_ref`. This index makes the scope machine-readable; it does not replace `LICENSE`, `LICENSE-commercial.md`, `NOTICE.md`, or `THIRD_PARTY_NOTICES.md`.
+## Limits and evidence
 
-The Community License permits only the uses defined as `Permitted Use`. Commercial Production Use requires a separate written commercial license, including direct, indirect, embedded, hosted, managed, or behind-the-scenes use through an integrator. See `LICENSE` and `LICENSE-commercial.md` for the exact terms.
+- Hardware results are `validated_historical_not_rerun`; they are not a current certification of your machine.
+- Direct VRAM/rBAR and privileged modes require an authorized setup. The high-level `Link` façade rejects non-GTT modes rather than silently substituting memory.
+- CPU mock and analyzer tests are development checks, not GPU proof. CPU benchmark tables are intentionally not the main demonstration.
+- Raw logs, device addresses, credentials, and deployment identifiers are excluded. See [Limitations](docs/LIMITATIONS.md), [Archived evidence](results/README.md), and [Exclusions](EXCLUSIONS.md).
 
-See `THIRD_PARTY_NOTICES.md` for the actual included references and the preservation requirements. Components without a redistributable license are excluded.
+## License
 
-## More documentation and contributing
-
-- `docs/ARCHITECTURE.md`, `docs/REPRODUCTION.md`, `docs/VALIDATION.md`, and `docs/LIMITATIONS.md`
-- `benchmarks/README.md` and the per-experiment benchmark readmes
-- [Inference-engine integration guide](INFERENCE_INTEGRATION.md)
-- [Metrics inventory](metrics_inventory.md)
-- [Contributing guide](CONTRIBUTING.md)
-- Issue templates: `.github/ISSUE_TEMPLATE/bug_report.md` and `.github/ISSUE_TEMPLATE/feature_request.md`
+See [LICENSE](LICENSE) and [NOTICE.md](NOTICE.md). The separately included NVIDIA patch has its own notices under [`nvidia/`](nvidia/README.md).

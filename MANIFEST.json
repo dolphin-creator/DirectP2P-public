@@ -1,7 +1,7 @@
 {
   "schema": 2,
-  "generated_utc": "2026-12-30T03:25:10.649958+00:00",
-  "file_count": 119,
+  "generated_utc": "2026-12-30T10:49:33.595190+00:00",
+  "file_count": 122,
   "self_excluded": "MANIFEST.json",
   "rights_scope_schema": {
     "version": 1,
@@ -205,8 +205,8 @@
     },
     {
       "path": "README.md",
-      "sha256": "fdd1c3f60f25ec12d1d5bd40733c075bbd2491dd3f0128d990659fd4a5bf4eb7",
-      "bytes": 9569,
+      "sha256": "6c111faeee7fa532e51c68b6c1a5908ac6d4a6ea9f74e8a34b5682e322c47efa",
+      "bytes": 6667,
       "rights_scope": {
         "category": "directp2p_documentation",
         "license_refs": [
@@ -262,8 +262,8 @@
     },
     {
       "path": "benchmarks/README.md",
-      "sha256": "0a8db262f1f9d41e78607ef266b34562cffcc6308650f757a917eecae3513673",
-      "bytes": 2715,
+      "sha256": "1535c1e8e6a7462d8f1ce7655f127aa7d7b136d8731ae439d5f61a357c944248",
+      "bytes": 2848,
       "rights_scope": {
         "category": "directp2p_documentation",
         "license_refs": [
@@ -276,8 +276,8 @@
     },
     {
       "path": "benchmarks/p2pbar/README.md",
-      "sha256": "f6aa2e1e42cb127eecbfbcc4a7ebd9622ba33928891411f7cdf54449cd4cac81",
-      "bytes": 864,
+      "sha256": "9ce0757af153b42d99fde55ad4622fe457f292783486fccfb883080feb44551e",
+      "bytes": 1779,
       "rights_scope": {
         "category": "directp2p_documentation",
         "license_refs": [
@@ -356,8 +356,8 @@
     },
     {
       "path": "benchmarks/r22e/README.md",
-      "sha256": "3499e0ec25da6c396623815c84c3bcda9adfb64532a57b572931900f79d890bb",
-      "bytes": 895,
+      "sha256": "5140812db0685d17eb7e0fe952c5577dc7a6614425cf02ee9803b6c9712a5d7e",
+      "bytes": 1188,
       "rights_scope": {
         "category": "directp2p_documentation",
         "license_refs": [
@@ -495,8 +495,8 @@
     },
     {
       "path": "benchmarks/x51z/README.md",
-      "sha256": "bae87d80ae20e5f44978c653db7aa464642e05e82d360de777a251029d966ff4",
-      "bytes": 718,
+      "sha256": "9663e862da517226f3752039a5a17d68b565871256562238d3cb2183fd12269d",
+      "bytes": 857,
       "rights_scope": {
         "category": "directp2p_documentation",
         "license_refs": [
@@ -575,8 +575,8 @@
     },
     {
       "path": "benchmarks/z2/README.md",
-      "sha256": "b6564262904d3b79ecefc7119e4eb10fa3e0b831af3e86588d366399d6e5d1c7",
-      "bytes": 793,
+      "sha256": "651360dc2a89fc1ad1a00f2d996ec9c90e869b8b550cc85ee70a5a6a4d8cf2c6",
+      "bytes": 1013,
       "rights_scope": {
         "category": "directp2p_documentation",
         "license_refs": [
@@ -635,8 +635,8 @@
     },
     {
       "path": "docs/ARCHITECTURE.md",
-      "sha256": "fea75f5a1d48691b98076e646a807016b91f523e9794ec5f7c977d274c86488e",
-      "bytes": 4673,
+      "sha256": "03cc610ed0ffaa608ecfc9a3e84d3ffb27f74a05031bfe9ad5807ac10bc41a23",
+      "bytes": 4696,
       "rights_scope": {
         "category": "directp2p_documentation",
         "license_refs": [
@@ -649,8 +649,22 @@
     },
     {
       "path": "docs/LIMITATIONS.md",
-      "sha256": "56c17aec7dadec9fd260ed7252fa5e4d02d994b772cff0e3ebc7a0d6cc863d03",
-      "bytes": 2375,
+      "sha256": "a2da634f3933612aea26f4ea8acfbcbd7b3e63aa001c4c879c210330e20e01ce",
+      "bytes": 2520,
+      "rights_scope": {
+        "category": "directp2p_documentation",
+        "license_refs": [
+          "LICENSE",
+          "NOTICE.md"
+        ],
+        "notice_ref": "NOTICE.md",
+        "third_party_components": []
+      }
+    },
+    {
+      "path": "docs/PERFORMANCE.md",
+      "sha256": "ae13d44846dee30611d97d2e3a95f7093c0763a17175b938303dad0391451f79",
+      "bytes": 7900,
       "rights_scope": {
         "category": "directp2p_documentation",
         "license_refs": [
@@ -763,6 +777,34 @@
       "path": "docs/assets/dp2p-pingpong-rtt.svg",
       "sha256": "92148652c371c1ac69f48db51503a69136e496c2c1ca07ca3149ef11367da025",
       "bytes": 4797,
+      "rights_scope": {
+        "category": "directp2p_documentation",
+        "license_refs": [
+          "LICENSE",
+          "NOTICE.md"
+        ],
+        "notice_ref": "NOTICE.md",
+        "third_party_components": []
+      }
+    },
+    {
+      "path": "docs/assets/dp2p-transport-paths-dark.svg",
+      "sha256": "3202f862cea8feb68e5319e7468de2b0a1451145a664069e9ca7dc96b2414e2d",
+      "bytes": 5414,
+      "rights_scope": {
+        "category": "directp2p_documentation",
+        "license_refs": [
+          "LICENSE",
+          "NOTICE.md"
+        ],
+        "notice_ref": "NOTICE.md",
+        "third_party_components": []
+      }
+    },
+    {
+      "path": "docs/assets/dp2p-transport-paths.svg",
+      "sha256": "74f629882b0a523b2ed6bc8be4bcb0a3c6fd48e5bcab13150d6d467ccae3f3be",
+      "bytes": 5342,
       "rights_scope": {
         "category": "directp2p_documentation",
         "license_refs": [
@@ -985,8 +1027,8 @@
     },
     {
       "path": "results/README.md",
-      "sha256": "d519f0704efc26905a29f2a11c9c54b1b27b86deb59b114dc8bb5ba19370d628",
-      "bytes": 1193,
+      "sha256": "11b5dd17bef08d80ee8388bf286f3c1678a10c3894b453be01357baabffbc634",
+      "bytes": 1318,
       "rights_scope": {
         "category": "directp2p_documentation",
         "license_refs": [
@@ -1224,8 +1266,8 @@
     },
     {
       "path": "results/historical_validated.json",
-      "sha256": "21fc3ca003cf3b25f6a27c1cf7df651a95f7818c3377a2bc1afa48149f4f3d64",
-      "bytes": 1724,
+      "sha256": "8dab4d589d4320db8638496e24137e72108e04a4a982d9084c366b621e11a57c",
+      "bytes": 4020,
       "rights_scope": {
         "category": "public_benchmark",
         "license_refs": [

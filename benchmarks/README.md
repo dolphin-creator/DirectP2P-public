@@ -1,6 +1,6 @@
 # Benchmark sources
 
-These directories contain the public, parameterized forms of the experimental benchmark sources used by DirectP2P. They are source references, not a claim of a new GPU run. Hardware results are historical and were not rerun while preparing this package.
+These directories contain the public, parameterized forms of the experimental benchmark sources used by DirectP2P. They are source references, not a claim of a new GPU run. Hardware results are historical and were not rerun while preparing this package. The [performance evidence guide](../docs/PERFORMANCE.md) explains which numbers are matched and which measurement perimeters differ.
 
 ## Caller-supplied configuration
 
